@@ -151,7 +151,7 @@
     -fx-background-color: -color-principal-claro;
 }
 
-.buscador, .combo-box {
+.buscador, .combo-box, .date-picker {
     -fx-background-color: -color-tarjeta;
     -fx-border-color: -color-borde;
     -fx-border-radius: 8;
@@ -161,6 +161,11 @@
 
 .buscador:focused, .combo-box:focused {
     -fx-border-color: -color-principal;
+}
+
+/* El calendario lleva dentro su propio cuadro de texto: se deja sin fondo para que no se vea doble borde */
+.date-picker > .text-field {
+    -fx-background-color: transparent;
 }
 
 /* ---------- Tablas ---------- */
