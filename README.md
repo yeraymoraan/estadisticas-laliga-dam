@@ -20,9 +20,14 @@ La aplicación tiene un menú a la izquierda con cuatro pantallas:
 - **Partidos**: todos los partidos de una temporada, separados por jornadas, con sus estadísticas. Se pueden
   filtrar por equipo, por campo (solo en casa o solo fuera) y por fechas (desde / hasta); "Quitar filtros"
   vuelve a la vista por jornadas.
-- **Equipos**: el balance de un equipo en la temporada (puntos, victorias, empates, derrotas y sus últimos 5
-  resultados) y sus medias por partido de goles, remates, córners, tarjetas y faltas, en casa, fuera y en total.
-  Cada media dice con cuántos partidos se ha calculado.
+- **Equipos**: la ficha de un equipo en la temporada: escudo, año de fundación, estadio y colores (de los equipos
+  actuales), balance (puntos, victorias, empates, derrotas y sus últimos 5 resultados), un gráfico con los puntos
+  acumulados partido a partido, sus medias por partido de goles, remates, córners, tarjetas y faltas en casa, fuera y
+  en total (con cuántos partidos se ha calculado cada una) y la lista de sus partidos.
+
+Los equipos salen con su escudo en todas las pantallas. Los escudos y los datos de los clubes se descargan de
+football-data.org (hace falta la clave) y se guardan en `data/`, que no se sube a GitHub: son marcas de los clubes.
+Los equipos que ya no están en LaLiga salen con un círculo con sus iniciales.
 
 Arriba se puede cambiar de temporada. Hay datos desde la 1993/94 hasta la actual.
 
