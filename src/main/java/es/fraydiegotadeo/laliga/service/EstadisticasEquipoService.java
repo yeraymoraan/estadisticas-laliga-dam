@@ -46,14 +46,11 @@ public final class EstadisticasEquipoService {
     /**
      * Balance de la temporada.
      *
-     * @param racha resultados de los últimos partidos, del más antiguo al más reciente ("V", "E" o "D")
+     * @param puntos con 2 o 3 puntos por victoria según la temporada, igual que la clasificación
+     * @param racha  resultados de los últimos partidos, del más antiguo al más reciente ("V", "E" o "D")
      */
     public record Resumen(int jugados, int enCasa, int fuera, int victorias, int empates, int derrotas,
-                          List<String> racha) {
-
-        public int puntos() {
-            return victorias * 3 + empates;
-        }
+                          int puntos, List<String> racha) {
     }
 
     private EstadisticasEquipoService() {
@@ -83,6 +80,7 @@ public final class EstadisticasEquipoService {
         int enCasa = 0;
         int victorias = 0;
         int empates = 0;
+        int puntos = 0;
         for (PartidoVista partido : partidos) {
             boolean esLocal = partido.local().equals(equipo);
             if (!esLocal && !partido.visitante().equals(equipo)) {
@@ -95,8 +93,10 @@ public final class EstadisticasEquipoService {
             String signo = signo(partido, esLocal);
             if (signo.equals("V")) {
                 victorias++;
+                puntos += ClasificacionService.puntosVictoria(partido.fecha());
             } else if (signo.equals("E")) {
                 empates++;
+                puntos++;
             }
         }
         int derrotas = suyos.size() - victorias - empates;
@@ -109,7 +109,7 @@ public final class EstadisticasEquipoService {
             PartidoVista partido = suyos.get(i);
             racha.add(signo(partido, partido.local().equals(equipo)));
         }
-        return new Resumen(suyos.size(), enCasa, suyos.size() - enCasa, victorias, empates, derrotas, racha);
+        return new Resumen(suyos.size(), enCasa, suyos.size() - enCasa, victorias, empates, derrotas, puntos, racha);
     }
 
     /** Tabla de medias del equipo: una fila por estadística. */
