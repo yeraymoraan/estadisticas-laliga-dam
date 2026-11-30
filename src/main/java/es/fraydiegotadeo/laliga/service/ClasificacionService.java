@@ -12,9 +12,16 @@ import java.util.Map;
  * Calcula la clasificación de una temporada a partir de sus partidos (capa service).
  *
  * Victoria = 3 puntos, empate = 1, derrota = 0.
- * Orden: puntos, diferencia de goles, goles a favor y, por último, nombre del equipo.
- * LIMITACIÓN: LaLiga desempata primero por los enfrentamientos directos entre los equipos
- * empatados; ese criterio todavía no está implementado.
+ * Orden (artículo 201 del Reglamento General de la RFEF): puntos y, si hay empate a puntos,
+ * 1. puntos en los partidos jugados entre los equipos empatados,
+ * 2. diferencia de goles en esos partidos,
+ * 3. diferencia de goles en toda la liga,
+ * 4. goles a favor en toda la liga,
+ * 5. nombre del equipo (solo para que el orden sea siempre el mismo).
+ *
+ * LIMITACIONES: no se aplica el juego limpio (fair play) ni el partido de desempate, y los
+ * enfrentamientos directos solo se usan cuando ya se han jugado todos los partidos entre los
+ * equipos empatados (a mitad de temporada se pasa directamente al criterio 3).
  */
 public final class ClasificacionService {
 
@@ -105,6 +112,84 @@ public final class ClasificacionService {
      * @return clasificación ordenada del primero al último
      */
     public List<Fila> calcular(List<PartidoVista> partidos) {
+        List<Fila> porPuntos = sumarPartidos(partidos);
+
+        // Primero se ordena solo por puntos (y por nombre, para que los empatados queden juntos
+        // siempre en el mismo orden). Después se desempata cada grupo de equipos con los mismos puntos.
+        // Fila::puntos es una referencia a método: equivale a la lambda fila -> fila.puntos()
+        porPuntos.sort(Comparator.comparingInt(Fila::puntos).reversed()
+                .thenComparing(Fila::equipo));
+
+        List<Fila> clasificacion = new ArrayList<>();
+        int inicio = 0;
+        while (inicio < porPuntos.size()) {
+            // Se busca dónde acaba el grupo de equipos con los mismos puntos que el de la posición "inicio"
+            int fin = inicio + 1;
+            while (fin < porPuntos.size() && porPuntos.get(fin).puntos() == porPuntos.get(inicio).puntos()) {
+                fin++;
+            }
+            List<Fila> empatados = new ArrayList<>(porPuntos.subList(inicio, fin));
+            if (empatados.size() > 1) {
+                desempatar(empatados, partidos);
+            }
+            clasificacion.addAll(empatados);
+            inicio = fin;
+        }
+        return clasificacion;
+    }
+
+    /**
+     * Ordena un grupo de equipos empatados a puntos con los criterios de desempate de LaLiga.
+     *
+     * Con dos equipos el reglamento mira la diferencia de goles de sus dos partidos; con tres o más,
+     * primero los puntos entre ellos. Para dos equipos los dos criterios dan el mismo resultado
+     * (quien saca más puntos en la ida y la vuelta siempre tiene mejor diferencia de goles), así que
+     * se usa el mismo método para cualquier número de equipos.
+     *
+     * @param empatados equipos con los mismos puntos; la lista se ordena dentro del método
+     * @param partidos  todos los partidos de la temporada
+     */
+    private void desempatar(List<Fila> empatados, List<PartidoVista> partidos) {
+        List<String> nombres = new ArrayList<>();
+        for (Fila fila : empatados) {
+            nombres.add(fila.equipo());
+        }
+
+        List<PartidoVista> entreEllos = new ArrayList<>();
+        for (PartidoVista partido : partidos) {
+            if (nombres.contains(partido.local()) && nombres.contains(partido.visitante())) {
+                entreEllos.add(partido);
+            }
+        }
+
+        Comparator<Fila> general = Comparator.comparingInt(Fila::diferencia).reversed()
+                .thenComparing(Comparator.comparingInt(Fila::golesFavor).reversed())
+                .thenComparing(Fila::equipo);
+
+        // Cada pareja juega dos veces (ida y vuelta): con n equipos son n * (n - 1) partidos.
+        // Si falta alguno, los enfrentamientos directos todavía no sirven para desempatar.
+        int partidosNecesarios = empatados.size() * (empatados.size() - 1);
+        if (entreEllos.size() < partidosNecesarios) {
+            empatados.sort(general);
+            return;
+        }
+
+        // "Mini liga" solo con los partidos entre los empatados, como si los demás equipos no existieran
+        Map<String, Fila> particular = new HashMap<>();
+        for (Fila fila : sumarPartidos(entreEllos)) {
+            particular.put(fila.equipo(), fila);
+        }
+
+        Comparator<Fila> directo = Comparator.comparingInt((Fila fila) -> particular.get(fila.equipo()).puntos()).reversed()
+                .thenComparing(Comparator.comparingInt((Fila fila) -> particular.get(fila.equipo()).diferencia()).reversed());
+        empatados.sort(directo.thenComparing(general));
+    }
+
+    /**
+     * Suma los partidos y devuelve una fila por equipo, sin ordenar.
+     * Se usa para la liga completa y para la "mini liga" de los equipos empatados.
+     */
+    private static List<Fila> sumarPartidos(List<PartidoVista> partidos) {
         // Mapa nombre del equipo → datos acumulados, para encontrar cada equipo rápidamente
         Map<String, Acumulado> equipos = new HashMap<>();
 
@@ -116,19 +201,11 @@ public final class ClasificacionService {
                     .sumarPartido(partido.golesVisitante(), partido.golesLocal());
         }
 
-        List<Fila> clasificacion = new ArrayList<>();
+        List<Fila> filas = new ArrayList<>();
         for (Acumulado acumulado : equipos.values()) {
-            clasificacion.add(acumulado.aFila());
+            filas.add(acumulado.aFila());
         }
-
-        // Comparator encadenado: si empatan en un criterio se mira el siguiente.
-        // reversed() ordena de mayor a menor (más puntos primero).
-        // Fila::puntos es una referencia a método: equivale a la lambda fila -> fila.puntos()
-        clasificacion.sort(Comparator.comparingInt(Fila::puntos).reversed()
-                .thenComparing(Comparator.comparingInt(Fila::diferencia).reversed())
-                .thenComparing(Comparator.comparingInt(Fila::golesFavor).reversed())
-                .thenComparing(Fila::equipo));
-        return clasificacion;
+        return filas;
     }
 
     /** Devuelve el acumulado del equipo, creándolo si es la primera vez que aparece. */

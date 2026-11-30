@@ -193,7 +193,8 @@ public final class SimulacionService {
 
     /**
      * Devuelve los índices de los equipos ordenados como la clasificación:
-     * puntos, diferencia de goles y goles a favor (el mismo criterio que ClasificacionService).
+     * puntos, diferencia de goles y goles a favor. Es una versión simplificada de ClasificacionService:
+     * no mira los enfrentamientos directos para no tener que guardar los resultados de cada simulación.
      */
     private static List<Integer> ordenarClasificacion(List<String> equipos, int[] puntos, int[] favor, int[] contra) {
         List<Integer> orden = new ArrayList<>();
