@@ -1,6 +1,5 @@
 package es.fraydiegotadeo.laliga.ui;
 
-import es.fraydiegotadeo.laliga.model.NombresEquipos;
 import es.fraydiegotadeo.laliga.model.PartidoVista;
 import es.fraydiegotadeo.laliga.service.FiltroPartidos;
 import es.fraydiegotadeo.laliga.service.JornadasService;
@@ -49,18 +48,18 @@ public final class VistaPartidos {
     private List<PartidoVista> todos = new ArrayList<>();
 
     public VistaPartidos() {
-        Tablas.agregarColumnaCentrada(tabla, "J", partido -> String.valueOf(jornadaDePartido.get(partido)), 45);
+        Tablas.agregarColumnaCentrada(tabla, "J", partido -> String.valueOf(jornadaDePartido.get(partido)), 38);
         Tablas.agregarColumna(tabla, "FECHA", partido -> Tablas.fecha(partido.fecha()), 100);
-        Tablas.agregarColumna(tabla, "LOCAL", partido -> NombresEquipos.completo(partido.local()), 175);
-        Tablas.agregarColumnaCentrada(tabla, "RESULTADO", PartidoVista::resultado, 95)
+        Tablas.agregarColumnaEquipo(tabla, "LOCAL", PartidoVista::local, 215);
+        Tablas.agregarColumnaCentrada(tabla, "FINAL", PartidoVista::resultado, 85)
                 .getStyleClass().add("celda-negrita");
-        Tablas.agregarColumna(tabla, "VISITANTE", partido -> NombresEquipos.completo(partido.visitante()), 175);
-        Tablas.agregarColumnaCentrada(tabla, "REMATES", PartidoVista::remates, 90);
-        Tablas.agregarColumnaCentrada(tabla, "A PUERTA", PartidoVista::rematesPuerta, 90);
-        Tablas.agregarColumnaCentrada(tabla, "CÓRNERS", PartidoVista::corners, 90);
-        Tablas.agregarColumnaCentrada(tabla, "AMARILLAS", PartidoVista::amarillas, 90);
-        Tablas.agregarColumnaCentrada(tabla, "ROJAS", PartidoVista::rojas, 80);
-        Tablas.agregarColumnaCentrada(tabla, "FALTAS", PartidoVista::faltas, 85);
+        Tablas.agregarColumnaEquipo(tabla, "VISITANTE", PartidoVista::visitante, 215);
+        Tablas.agregarColumnaCentrada(tabla, "REMATES", PartidoVista::remates, 88);
+        Tablas.agregarColumnaCentrada(tabla, "A PUERTA", PartidoVista::rematesPuerta, 88);
+        Tablas.agregarColumnaCentrada(tabla, "CÓRNERS", PartidoVista::corners, 92);
+        Tablas.agregarColumnaCentrada(tabla, "AMARILLAS", PartidoVista::amarillas, 92);
+        Tablas.agregarColumnaCentrada(tabla, "ROJAS", PartidoVista::rojas, 66);
+        Tablas.agregarColumnaCentrada(tabla, "FALTAS", PartidoVista::faltas, 70);
         tabla.setPlaceholder(new Label("Cargando partidos..."));
         Tablas.ajustarAlAncho(tabla);
 

@@ -56,6 +56,29 @@ public final class Tablas {
         return columna;
     }
 
+    /**
+     * Columna con el escudo y el nombre completo del equipo.
+     * Igual que en crearColumnaPosicion, la celda se crea a mano para poder poner una imagen.
+     *
+     * @param equipo función que, dado un objeto de la fila, devuelve el nombre de Football-Data del equipo
+     */
+    public static <T> TableColumn<T, String> agregarColumnaEquipo(TableView<T> tabla, String nombre,
+                                                                  Function<T, String> equipo, double ancho) {
+        TableColumn<T, String> columna = agregarColumna(tabla, nombre, equipo, ancho);
+        columna.setCellFactory(col -> new TableCell<>() {
+            @Override
+            protected void updateItem(String valor, boolean vacia) {
+                super.updateItem(valor, vacia);
+                if (vacia || valor == null) {
+                    setGraphic(null);
+                } else {
+                    setGraphic(Escudos.conNombre(valor, 22, null));
+                }
+            }
+        });
+        return columna;
+    }
+
     /** Fecha en formato español: 22/11/2026. */
     public static String fecha(LocalDate dia) {
         return dia.format(FORMATO_FECHA);

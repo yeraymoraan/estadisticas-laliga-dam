@@ -1,6 +1,5 @@
 package es.fraydiegotadeo.laliga.ui;
 
-import es.fraydiegotadeo.laliga.model.NombresEquipos;
 import es.fraydiegotadeo.laliga.service.ClasificacionService;
 import javafx.collections.FXCollections;
 import javafx.scene.Node;
@@ -20,7 +19,7 @@ public final class VistaClasificacion {
 
     public VistaClasificacion() {
         tabla.getColumns().add(Tablas.crearColumnaPosicion());
-        Tablas.agregarColumna(tabla, "EQUIPO", fila -> NombresEquipos.completo(fila.equipo()), 230);
+        Tablas.agregarColumnaEquipo(tabla, "EQUIPO", ClasificacionService.Fila::equipo, 230);
         Tablas.agregarColumnaCentrada(tabla, "PJ", fila -> String.valueOf(fila.jugados()), 60);
         Tablas.agregarColumnaCentrada(tabla, "V", fila -> String.valueOf(fila.victorias()), 55);
         Tablas.agregarColumnaCentrada(tabla, "E", fila -> String.valueOf(fila.empates()), 55);

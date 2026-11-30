@@ -397,3 +397,45 @@
     -fx-max-height: 12;
     -fx-background-radius: 3;
 }
+
+/* ---------- Escudos ---------- */
+
+/* Círculo con las iniciales cuando no hay escudo descargado (el tamaño se pone desde Escudos.java) */
+.escudo-iniciales {
+    -fx-background-color: -color-principal-claro;
+    -fx-text-fill: -color-principal-oscuro;
+    -fx-font-weight: bold;
+    -fx-alignment: center;
+}
+
+/* ---------- Ficha de equipo ---------- */
+
+.contenido-ficha {
+    /* Hueco a la derecha para que la barra de desplazamiento no tape las tarjetas */
+    -fx-padding: 0 12 0 0;
+    /* El ScrollPane "sin-fondo" pone -fx-background transparente y JavaFX calcula con él el color del texto
+       de los ejes del gráfico y del selector (salían blancos). Aquí se vuelve a poner el fondo real. */
+    -fx-background: -color-fondo;
+}
+
+.titulo-equipo {
+    -fx-text-fill: -color-texto;
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+}
+
+/* Gráfico de puntos: línea del color principal y sin el fondo gris de JavaFX */
+.chart-plot-background {
+    -fx-background-color: transparent;
+}
+
+.chart-series-line {
+    -fx-stroke: -color-principal;
+    -fx-stroke-width: 3px;
+}
+
+.chart-line-symbol {
+    -fx-background-color: -color-principal, white;
+    -fx-background-radius: 4px;
+    -fx-padding: 3px;
+}
