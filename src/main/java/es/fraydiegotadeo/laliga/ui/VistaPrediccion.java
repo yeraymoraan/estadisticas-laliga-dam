@@ -1,5 +1,6 @@
 package es.fraydiegotadeo.laliga.ui;
 
+import es.fraydiegotadeo.laliga.model.NombresEquipos;
 import es.fraydiegotadeo.laliga.service.Prediccion;
 import es.fraydiegotadeo.laliga.service.PrediccionService;
 import javafx.geometry.Pos;
@@ -164,12 +165,25 @@ public final class VistaPrediccion {
             cabecera.getChildren().add(crearEtiquetaResultado(partido));
         }
 
-        HBox local = Escudos.conNombre(prediccion.local(), 26, "tarjeta-equipo");
+        // Fila centrada y simétrica: "Levante [escudo]  vs  [escudo] Racing de Santander".
+        // Cada equipo ocupa la mitad de la tarjeta (Hgrow y el mismo ancho preferido); el local se pega
+        // al "vs" por la derecha y el visitante por la izquierda, así el "vs" queda siempre en el centro.
+        Label nombreLocal = new Label(NombresEquipos.completo(prediccion.local()));
+        Label nombreVisitante = new Label(NombresEquipos.completo(prediccion.visitante()));
+        nombreLocal.getStyleClass().add("tarjeta-equipo");
+        nombreVisitante.getStyleClass().add("tarjeta-equipo");
+        HBox local = new HBox(8, nombreLocal, Escudos.icono(prediccion.local(), 26));
+        HBox visitante = new HBox(8, Escudos.icono(prediccion.visitante(), 26), nombreVisitante);
+        local.setAlignment(Pos.CENTER_RIGHT);
+        visitante.setAlignment(Pos.CENTER_LEFT);
+        HBox.setHgrow(local, Priority.ALWAYS);
+        HBox.setHgrow(visitante, Priority.ALWAYS);
+        local.setPrefWidth(0);
+        visitante.setPrefWidth(0);
         Label contra = new Label("vs");
-        HBox visitante = Escudos.conNombre(prediccion.visitante(), 26, "tarjeta-equipo");
         contra.getStyleClass().add("texto-suave");
-        HBox equipos = new HBox(8, local, contra, visitante);
-        equipos.setAlignment(Pos.CENTER_LEFT);
+        HBox equipos = new HBox(10, local, contra, visitante);
+        equipos.setAlignment(Pos.CENTER);
 
         VBox tarjeta = new VBox(10, cabecera, equipos, crearBarra(prediccion), crearPorcentajes(prediccion),
                 crearDatos(prediccion));
