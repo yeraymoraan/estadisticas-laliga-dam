@@ -40,8 +40,6 @@ public final class NombresEquipos {
         NOMBRES.put("Sociedad", "Real Sociedad");
         NOMBRES.put("Sp Gijon", "Sporting de Gijón");
         NOMBRES.put("Vallecano", "Rayo Vallecano");
-        // En la temporada 1998/99 Football-Data lo escribe con una sola "r" (ver INC-09)
-        NOMBRES.put("Villareal", "Villarreal");
     }
 
     private NombresEquipos() {

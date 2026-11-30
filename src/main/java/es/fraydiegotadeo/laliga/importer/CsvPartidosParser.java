@@ -18,6 +18,7 @@ import java.time.format.DateTimeFormatterBuilder;
 import java.time.temporal.ChronoField;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Lee los archivos CSV de Primera División (código SP1) de football-data.co.uk
@@ -45,6 +46,13 @@ public final class CsvPartidosParser {
             .appendPattern("d/M/")
             .appendValueReduced(ChronoField.YEAR, 2, 2, 1950)
             .toFormatter();
+
+    /**
+     * Errores de escritura de Football-Data en algún CSV → nombre que usa en el resto de temporadas.
+     * En 1998/99 escribe "Villareal" con una sola "r" y, sin corregirlo, el Villarreal se guardaba
+     * en MySQL como dos equipos distintos (INC-09). Map.of crea un mapa que no se puede modificar.
+     */
+    private static final Map<String, String> CORRECCIONES = Map.of("Villareal", "Villarreal");
 
     /** Marca BOM: carácter invisible que algunos programas ponen al principio de los archivos UTF-8. */
     private static final int BOM = '﻿';
@@ -144,8 +152,8 @@ public final class CsvPartidosParser {
         try {
             return new PartidoHistorico(
                     leerFecha(texto(fila, "Date")),
-                    texto(fila, "HomeTeam"),
-                    texto(fila, "AwayTeam"),
+                    corregirNombre(texto(fila, "HomeTeam")),
+                    corregirNombre(texto(fila, "AwayTeam")),
                     Integer.parseInt(texto(fila, "FTHG")),
                     Integer.parseInt(texto(fila, "FTAG")),
                     numero(fila, "HS"), numero(fila, "AS"),
@@ -171,6 +179,11 @@ public final class CsvPartidosParser {
             return LocalDate.parse(fecha, FECHA_LARGA);
         }
         return LocalDate.parse(fecha, FECHA_CORTA);
+    }
+
+    /** Devuelve el nombre corregido si está mal escrito en el CSV, o el mismo si está bien. */
+    static String corregirNombre(String equipo) {
+        return CORRECCIONES.getOrDefault(equipo, equipo);
     }
 
     /** Devuelve el texto de una columna, o "" si la columna no existe o está vacía. */

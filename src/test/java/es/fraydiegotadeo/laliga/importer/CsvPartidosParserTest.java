@@ -52,6 +52,22 @@ class CsvPartidosParserTest {
     }
 
     @Test
+    void corrigeElNombreMalEscritoDelVillarreal() throws Exception {
+        // En el CSV de 1998/99 Football-Data escribe "Villareal" (INC-09)
+        String csv = """
+                Div,Date,HomeTeam,AwayTeam,FTHG,FTAG
+                SP1,30/08/98,Villareal,Celta,0,0
+                SP1,06/09/98,Betis,Villareal,2,1
+                """;
+
+        List<PartidoHistorico> partidos = new CsvPartidosParser().leer(new StringReader(csv));
+
+        assertEquals("Villarreal", partidos.get(0).local());
+        assertEquals("Villarreal", partidos.get(1).visitante());
+        assertEquals("Betis", partidos.get(1).local()); // Los demás nombres no se tocan
+    }
+
+    @Test
     void rechazaCsvSinCabecerasObligatorias() {
         String csv = "Date,HomeTeam\n16/08/2025,Equipo A\n";
 
