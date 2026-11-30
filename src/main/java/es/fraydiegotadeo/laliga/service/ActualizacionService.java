@@ -22,7 +22,8 @@ import java.util.List;
  * - Siempre vuelve a descargar la temporada en curso, para añadir los partidos nuevos.
  *   Como el repositorio no duplica partidos, reimportar solo añade o actualiza.
  * - Si hay clave de football-data.org, guarda la jornada oficial de cada partido de la temporada en curso,
- *   que el CSV no trae (así los partidos adelantados o aplazados salen en su jornada).
+ *   que el CSV no trae (así los partidos adelantados o aplazados salen en su jornada), y descarga los
+ *   escudos y datos de los clubes (ClubesService).
  *
  * Si no hay internet no se pierde nada: la aplicación sigue con lo que ya estaba guardado.
  */
@@ -48,10 +49,12 @@ public final class ActualizacionService {
     private final ClienteFootballData descargas;
     private final CsvPartidosParser parser = new CsvPartidosParser();
     private final ClienteApiCalendario api = new ClienteApiCalendario();
+    private final ClubesService clubes;
 
     public ActualizacionService(PartidosRepository repositorio, ClienteFootballData descargas) {
         this.repositorio = repositorio;
         this.descargas = descargas;
+        this.clubes = new ClubesService(api, descargas);
     }
 
     /**
@@ -116,15 +119,17 @@ public final class ActualizacionService {
                 avisos.add("Temporada " + inicio + ": " + error.getMessage());
             }
         }
-        guardarJornadasOficiales(enCurso, avisos);
+        actualizarDesdeApi(enCurso, avisos);
         return new Resumen(actualizadas, ultimoPartido(enCurso), avisos);
     }
 
     /**
-     * Pide a la API la jornada oficial de cada partido de la temporada en curso y la guarda en MySQL.
-     * Sin clave no hace nada: la pantalla Partidos seguirá calculando la jornada contando partidos.
+     * Con la clave de football-data.org: guarda en MySQL la jornada oficial de cada partido de la temporada
+     * en curso y descarga los escudos y datos de los clubes. Sin clave no hace nada: la pantalla Partidos
+     * calcula la jornada contando partidos y los equipos salen con sus iniciales en vez del escudo.
+     * Son 2 peticiones; el plan gratuito permite 10 por minuto.
      */
-    private void guardarJornadasOficiales(int enCurso, List<String> avisos) throws SQLException {
+    private void actualizarDesdeApi(int enCurso, List<String> avisos) throws SQLException {
         String clave = ConexionMySql.configuracion("LALIGA_API_KEY", "api.clave");
         if (clave == null || clave.isBlank()) {
             return;
@@ -133,6 +138,11 @@ public final class ActualizacionService {
             repositorio.guardarJornadas(enCurso, api.jornadasTemporada(clave.trim()));
         } catch (IOException error) {
             avisos.add("Jornadas oficiales no disponibles: " + error.getMessage());
+        }
+        try {
+            clubes.actualizar(clave.trim());
+        } catch (IOException error) {
+            avisos.add("Escudos no disponibles: " + error.getMessage());
         }
     }
 

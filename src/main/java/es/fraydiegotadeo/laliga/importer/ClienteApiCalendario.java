@@ -1,5 +1,6 @@
 package es.fraydiegotadeo.laliga.importer;
 
+import es.fraydiegotadeo.laliga.model.FichaClub;
 import es.fraydiegotadeo.laliga.model.PartidoPendiente;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -24,7 +25,8 @@ import java.util.Map;
 import java.util.TreeMap;
 
 /**
- * Cliente de la API REST de football-data.org, que se usa solo para el calendario de la próxima jornada.
+ * Cliente de la API REST de football-data.org. Se usa para el calendario de la próxima jornada, la jornada
+ * oficial de cada partido y los datos de los clubes (escudo, fundación, estadio y colores).
  *
  * El calendario de football-data.co.uk (fixtures.csv) tarda unos días en publicar la jornada siguiente
  * (INC-10). Esta API tiene el calendario completo de la temporada. Su plan gratuito pide una clave
@@ -43,6 +45,9 @@ public final class ClienteApiCalendario {
      * SCHEDULED = con jornada pero sin hora confirmada; TIMED = con hora confirmada.
      */
     private static final String URL_PENDIENTES = URL_TEMPORADA + "?status=SCHEDULED,TIMED";
+
+    /** Equipos de la temporada en curso con su escudo y sus datos. */
+    private static final String URL_EQUIPOS = "https://api.football-data.org/v4/competitions/PD/teams";
 
     /**
      * Próxima jornada.
@@ -116,6 +121,52 @@ public final class ClienteApiCalendario {
      */
     public Map<String, Integer> jornadasTemporada(String clave) throws IOException {
         return leerJornadasTemporada(pedir(URL_TEMPORADA, clave));
+    }
+
+    /**
+     * Pide a la API los equipos de la temporada en curso.
+     *
+     * @return el texto JSON tal cual, para guardarlo en disco y poder leerlo sin conexión (leerClubes)
+     */
+    public String clubesJson(String clave) throws IOException {
+        return pedir(URL_EQUIPOS, clave);
+    }
+
+    /**
+     * Lee la respuesta de los equipos. Forma (solo los campos que se usan):
+     * {"teams": [{"name": "Club Atlético de Madrid", "crest": "https://crests.football-data.org/78.png",
+     *             "founded": 1903, "venue": "...", "clubColors": "Red / White / Blue"}, ...]}
+     *
+     * @return una ficha por equipo, con el nombre ya traducido al de Football-Data
+     * @throws IOException si el JSON no tiene la forma esperada o aparece un equipo sin traducir
+     */
+    public static List<FichaClub> leerClubes(String json) throws IOException {
+        try {
+            JSONArray equipos = new JSONObject(json).getJSONArray("teams");
+            List<FichaClub> fichas = new ArrayList<>();
+            for (int i = 0; i < equipos.length(); i++) {
+                JSONObject equipo = equipos.getJSONObject(i);
+                // optInt / optString devuelven un valor por defecto si el campo falta o es null
+                int fundado = equipo.optInt("founded", 0);
+                fichas.add(new FichaClub(
+                        nombreFootballData(equipo.getString("name")),
+                        equipo.getString("crest"),
+                        fundado == 0 ? null : fundado,
+                        textoONull(equipo.optString("venue", "")),
+                        textoONull(equipo.optString("clubColors", ""))));
+            }
+            return fichas;
+        } catch (JSONException error) {
+            throw new IOException("Respuesta de football-data.org inesperada: " + error.getMessage(), error);
+        }
+    }
+
+    /** Un texto vacío de la API se guarda como null (dato no disponible). */
+    private static String textoONull(String texto) {
+        if (texto.isBlank()) {
+            return null;
+        }
+        return texto;
     }
 
     /** Hace la petición GET con la clave y devuelve el texto JSON de la respuesta. */

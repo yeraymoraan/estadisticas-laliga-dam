@@ -1,5 +1,6 @@
 package es.fraydiegotadeo.laliga.importer;
 
+import es.fraydiegotadeo.laliga.model.FichaClub;
 import es.fraydiegotadeo.laliga.model.PartidoPendiente;
 import org.junit.jupiter.api.Test;
 
@@ -10,6 +11,7 @@ import java.util.Map;
 import java.util.TreeMap;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -108,6 +110,28 @@ class ClienteApiCalendarioTest {
     @Test
     void sinPartidosPendientesDevuelveListaVacia() throws Exception {
         assertTrue(ClienteApiCalendario.leerJornada("{\"matches\": []}").partidos().isEmpty());
+    }
+
+    @Test
+    void leeLosDatosDeLosClubes() throws Exception {
+        // El segundo equipo no trae fundación ni colores: deben quedar a null (no disponible), no 0 ni ""
+        String json = """
+                {"teams": [
+                  {"name": "Club Atlético de Madrid", "crest": "https://crests.football-data.org/78.png",
+                   "founded": 1903, "venue": "Estadio Metropolitano", "clubColors": "Red / White / Blue"},
+                  {"name": "Elche CF", "crest": "https://crests.football-data.org/285.png",
+                   "founded": null, "venue": "Estadio Manuel Martínez Valero", "clubColors": ""}
+                ]}
+                """;
+
+        List<FichaClub> clubes = ClienteApiCalendario.leerClubes(json);
+
+        assertEquals(2, clubes.size());
+        assertEquals(new FichaClub("Ath Madrid", "https://crests.football-data.org/78.png", 1903,
+                "Estadio Metropolitano", "Red / White / Blue"), clubes.get(0));
+        assertEquals("Elche", clubes.get(1).equipo());
+        assertNull(clubes.get(1).fundado());
+        assertNull(clubes.get(1).colores());
     }
 
     /** Un partido en el formato de la API, para no repetir el JSON en cada prueba. */
