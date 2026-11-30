@@ -2,6 +2,7 @@ package es.fraydiegotadeo.laliga.service;
 
 import es.fraydiegotadeo.laliga.model.PartidoVista;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -11,7 +12,7 @@ import java.util.Map;
 /**
  * Calcula la clasificación de una temporada a partir de sus partidos (capa service).
  *
- * Victoria = 3 puntos, empate = 1, derrota = 0.
+ * Victoria = 3 puntos (2 hasta la temporada 1994/95), empate = 1, derrota = 0.
  * Orden (artículo 201 del Reglamento General de la RFEF): puntos y, si hay empate a puntos,
  * 1. puntos en los partidos jugados entre los equipos empatados,
  * 2. diferencia de goles en esos partidos,
@@ -25,8 +26,24 @@ import java.util.Map;
  */
 public final class ClasificacionService {
 
-    private static final int PUNTOS_VICTORIA = 3;
     private static final int PUNTOS_EMPATE = 1;
+
+    /**
+     * LaLiga da 3 puntos por victoria desde la temporada 1995/96; antes daba 2 (INC-11).
+     * Todos los partidos de 1995/96 son de después del 1 de julio de 1995 y los de 1994/95 de antes.
+     */
+    private static final LocalDate INICIO_TRES_PUNTOS = LocalDate.of(1995, 7, 1);
+
+    /**
+     * @param fecha día del partido
+     * @return los puntos que valía una victoria ese día: 2 antes de 1995/96 y 3 después
+     */
+    public static int puntosVictoria(LocalDate fecha) {
+        if (fecha.isBefore(INICIO_TRES_PUNTOS)) {
+            return 2;
+        }
+        return 3;
+    }
 
     /**
      * Zona de la clasificación según el puesto. Es un enum: un tipo con un número fijo de valores.
@@ -85,15 +102,19 @@ public final class ClasificacionService {
             this.equipo = equipo;
         }
 
-        /** Suma un partido desde el punto de vista de este equipo. */
-        void sumarPartido(int golesMarcados, int golesRecibidos) {
+        /**
+         * Suma un partido desde el punto de vista de este equipo.
+         *
+         * @param puntosVictoria 2 o 3, según la temporada (ver ClasificacionService.puntosVictoria)
+         */
+        void sumarPartido(int golesMarcados, int golesRecibidos, int puntosVictoria) {
             jugados++;
             golesFavor += golesMarcados;
             golesContra += golesRecibidos;
 
             if (golesMarcados > golesRecibidos) {
                 victorias++;
-                puntos += PUNTOS_VICTORIA;
+                puntos += puntosVictoria;
             } else if (golesMarcados == golesRecibidos) {
                 empates++;
                 puntos += PUNTOS_EMPATE;
@@ -194,11 +215,12 @@ public final class ClasificacionService {
         Map<String, Acumulado> equipos = new HashMap<>();
 
         for (PartidoVista partido : partidos) {
+            int victoria = puntosVictoria(partido.fecha());
             // Cada partido cuenta para los dos equipos, con los goles "al revés" para el visitante
             obtenerAcumulado(equipos, partido.local())
-                    .sumarPartido(partido.golesLocal(), partido.golesVisitante());
+                    .sumarPartido(partido.golesLocal(), partido.golesVisitante(), victoria);
             obtenerAcumulado(equipos, partido.visitante())
-                    .sumarPartido(partido.golesVisitante(), partido.golesLocal());
+                    .sumarPartido(partido.golesVisitante(), partido.golesLocal(), victoria);
         }
 
         List<Fila> filas = new ArrayList<>();

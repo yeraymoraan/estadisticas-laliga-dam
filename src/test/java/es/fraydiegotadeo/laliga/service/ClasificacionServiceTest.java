@@ -63,6 +63,21 @@ class ClasificacionServiceTest {
     }
 
     @Test
+    void antesDe1995LaVictoriaValiaDosPuntos() {
+        // Último partido de 1994/95 y primero de 1995/96
+        assertEquals(2, ClasificacionService.puntosVictoria(LocalDate.of(1995, 6, 18)));
+        assertEquals(3, ClasificacionService.puntosVictoria(LocalDate.of(1995, 9, 2)));
+
+        // Una victoria y un empate en 1993/94: 2 + 1 = 3 puntos (con la regla actual serían 4)
+        LocalDate dia = LocalDate.of(1993, 9, 5);
+        List<PartidoVista> partidos = List.of(
+                partido(dia, "A", "B", 2, 0),
+                partido(dia.plusDays(7), "B", "A", 1, 1));
+
+        assertEquals(3, new ClasificacionService().calcular(partidos).get(0).puntos());
+    }
+
+    @Test
     void zonasDeLaClasificacion() {
         assertEquals(ClasificacionService.Zona.CHAMPIONS, ClasificacionService.zona(4, 20));
         assertEquals(ClasificacionService.Zona.EUROPA_LEAGUE, ClasificacionService.zona(5, 20));
