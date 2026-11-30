@@ -1,9 +1,11 @@
 package es.fraydiegotadeo.laliga.service;
 
+import es.fraydiegotadeo.laliga.importer.ClienteApiCalendario;
 import es.fraydiegotadeo.laliga.importer.ClienteFootballData;
 import es.fraydiegotadeo.laliga.importer.CsvCalendarioParser;
 import es.fraydiegotadeo.laliga.model.PartidoPendiente;
 import es.fraydiegotadeo.laliga.model.PartidoVista;
+import es.fraydiegotadeo.laliga.repository.ConexionMySql;
 import es.fraydiegotadeo.laliga.repository.PartidosRepository;
 
 import java.io.IOException;
@@ -18,6 +20,9 @@ import java.util.Map;
 /**
  * Prepara la predicción de la próxima jornada: descarga el calendario, carga de MySQL los partidos
  * de la temporada actual y la anterior y predice cada partido con el modelo de Poisson.
+ *
+ * El calendario sale de fixtures.csv (football-data.co.uk). Cuando todos sus partidos ya se han jugado
+ * y hay una clave de football-data.org configurada, se pide la jornada siguiente a su API REST (INC-10).
  *
  * Antes este código estaba en App.java; se ha pasado a la capa service para que la interfaz
  * solo se encargue de mostrar los datos.
@@ -53,16 +58,19 @@ public final class PrediccionService {
      *
      * @param partidos      un elemento por partido del calendario
      * @param sinConexion   true si no se pudo descargar y se usó el último calendario guardado
+     * @param desdeApi      true si el calendario es el de la API de football-data.org
+     * @param avisoApi      por qué no se pudo usar la API cuando hacía falta, o null si no hubo problema
      * @param fiabilidad    backtesting de la temporada anterior completa (null si no hay datos)
      * @param temporadaEvaluada año de inicio de la temporada usada en el backtesting
      */
-    public record Jornada(List<PartidoPredicho> partidos, boolean sinConexion,
+    public record Jornada(List<PartidoPredicho> partidos, boolean sinConexion, boolean desdeApi, String avisoApi,
                           BacktestingService.Resultado fiabilidad, int temporadaEvaluada) {
     }
 
     private final PartidosRepository repositorio;
     private final ClienteFootballData descargas;
     private final CsvCalendarioParser calendario = new CsvCalendarioParser();
+    private final ClienteApiCalendario api = new ClienteApiCalendario();
 
     public PrediccionService(PartidosRepository repositorio, ClienteFootballData descargas) {
         this.repositorio = repositorio;
@@ -105,6 +113,25 @@ public final class PrediccionService {
             jugados.put(partido.local() + "|" + partido.visitante(), partido);
         }
 
+        // Si la jornada del CSV ya se ha jugado entera, se intenta saber la siguiente con la API
+        boolean desdeApi = false;
+        String avisoApi = null;
+        if (todosJugados(pendientes, jugados)) {
+            String clave = ConexionMySql.configuracion("LALIGA_API_KEY", "api.clave");
+            if (clave != null && !clave.isBlank()) {
+                try {
+                    List<PartidoPendiente> siguiente = api.proximaJornada(clave.trim());
+                    if (!siguiente.isEmpty()) {
+                        pendientes = siguiente;
+                        desdeApi = true;
+                    }
+                } catch (IOException error) {
+                    // Si falla la API se sigue enseñando la jornada del CSV y se explica por qué
+                    avisoApi = error.getMessage();
+                }
+            }
+        }
+
         List<PartidoPredicho> partidos = new ArrayList<>();
         for (PartidoPendiente partido : pendientes) {
             // Un modelo por partido, entrenado solo con lo jugado antes de su fecha
@@ -113,7 +140,17 @@ public final class PrediccionService {
             partidos.add(new PartidoPredicho(prediccion, jugados.get(partido.local() + "|" + partido.visitante())));
         }
 
-        return new Jornada(partidos, sinConexion, fiabilidad(actual - 1, anterior), actual - 1);
+        return new Jornada(partidos, sinConexion, desdeApi, avisoApi, fiabilidad(actual - 1, anterior), actual - 1);
+    }
+
+    /** @return true si todos los partidos del calendario ya tienen resultado (o no hay ninguno) */
+    static boolean todosJugados(List<PartidoPendiente> calendario, Map<String, PartidoVista> jugados) {
+        for (PartidoPendiente partido : calendario) {
+            if (!jugados.containsKey(partido.local() + "|" + partido.visitante())) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** Backtesting de una temporada ya terminada, usando también la anterior a ella. */

@@ -1,0 +1,175 @@
+package es.fraydiegotadeo.laliga.importer;
+
+import es.fraydiegotadeo.laliga.model.PartidoPendiente;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Cliente de la API REST de football-data.org, que se usa solo para el calendario de la próxima jornada.
+ *
+ * El calendario de football-data.co.uk (fixtures.csv) tarda unos días en publicar la jornada siguiente
+ * (INC-10). Esta API tiene el calendario completo de la temporada. Su plan gratuito pide una clave
+ * personal, que se manda en la cabecera X-Auth-Token de cada petición y permite 10 peticiones por minuto.
+ *
+ * La respuesta es JSON. Se lee con la librería org.json: JSONObject es un objeto {"clave": valor}
+ * y JSONArray una lista [ ... ].
+ */
+public final class ClienteApiCalendario {
+
+    /**
+     * Partidos de LaLiga (código PD, "Primera División") que todavía no se han jugado.
+     * SCHEDULED = con jornada pero sin hora confirmada; TIMED = con hora confirmada.
+     */
+    private static final String URL =
+            "https://api.football-data.org/v4/competitions/PD/matches?status=SCHEDULED,TIMED";
+
+    /** La API da las horas en UTC; el día del partido se calcula con la hora de España. */
+    private static final ZoneId ZONA_ESPANA = ZoneId.of("Europe/Madrid");
+
+    /** Nombre en la API → nombre en los CSV de Football-Data, que es el que se guarda en MySQL. */
+    private static final Map<String, String> NOMBRES = new HashMap<>();
+
+    static {
+        NOMBRES.put("Athletic Club", "Ath Bilbao");
+        NOMBRES.put("CA Osasuna", "Osasuna");
+        NOMBRES.put("CD Leganés", "Leganes");
+        NOMBRES.put("Club Atlético de Madrid", "Ath Madrid");
+        NOMBRES.put("Deportivo Alavés", "Alaves");
+        NOMBRES.put("Elche CF", "Elche");
+        NOMBRES.put("FC Barcelona", "Barcelona");
+        NOMBRES.put("Getafe CF", "Getafe");
+        NOMBRES.put("Girona FC", "Girona");
+        NOMBRES.put("Levante UD", "Levante");
+        NOMBRES.put("Málaga CF", "Malaga");
+        NOMBRES.put("RC Celta de Vigo", "Celta");
+        NOMBRES.put("RC Deportivo La Coruña", "La Coruna");
+        NOMBRES.put("RCD Espanyol de Barcelona", "Espanol");
+        NOMBRES.put("RCD Mallorca", "Mallorca");
+        NOMBRES.put("Rayo Vallecano de Madrid", "Vallecano");
+        NOMBRES.put("Real Betis Balompié", "Betis");
+        NOMBRES.put("Real Madrid CF", "Real Madrid");
+        NOMBRES.put("Real Oviedo", "Oviedo");
+        NOMBRES.put("Real Racing Club de Santander", "Santander");
+        NOMBRES.put("Real Sociedad de Fútbol", "Sociedad");
+        NOMBRES.put("Real Valladolid CF", "Valladolid");
+        NOMBRES.put("Sevilla FC", "Sevilla");
+        NOMBRES.put("UD Las Palmas", "Las Palmas");
+        NOMBRES.put("Valencia CF", "Valencia");
+        NOMBRES.put("Villarreal CF", "Villarreal");
+    }
+
+    private final HttpClient cliente = HttpClient.newBuilder()
+            .connectTimeout(Duration.ofSeconds(10))
+            .build();
+
+    /**
+     * Pide a la API los partidos pendientes y devuelve los de la jornada más próxima.
+     *
+     * @param clave clave personal de football-data.org
+     * @return partidos de la próxima jornada, ordenados por fecha
+     * @throws IOException si no hay conexión, la clave no es válida o la respuesta no se entiende
+     */
+    public List<PartidoPendiente> proximaJornada(String clave) throws IOException {
+        HttpRequest peticion = HttpRequest.newBuilder(URI.create(URL))
+                .header("X-Auth-Token", clave)
+                .timeout(Duration.ofSeconds(30))
+                .GET()
+                .build();
+        HttpResponse<String> respuesta;
+        try {
+            respuesta = cliente.send(peticion, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+        } catch (InterruptedException error) {
+            Thread.currentThread().interrupt();
+            throw new IOException("Petición a la API interrumpida", error);
+        }
+
+        int codigo = respuesta.statusCode();
+        if (codigo == 400 || codigo == 403) {
+            throw new IOException("football-data.org no acepta la clave (código " + codigo + ")");
+        }
+        if (codigo == 429) {
+            throw new IOException("Demasiadas peticiones a football-data.org; hay que esperar un minuto");
+        }
+        if (codigo != 200) {
+            throw new IOException("football-data.org ha respondido con el código " + codigo);
+        }
+        return leerJornada(respuesta.body());
+    }
+
+    /**
+     * Lee la respuesta JSON y se queda con la jornada más baja que queda por jugar.
+     * Es static y no hace ninguna petición para poder probarlo con un JSON de ejemplo.
+     *
+     * Forma de la respuesta (solo los campos que se usan):
+     * {"matches": [{"utcDate": "2026-12-06T15:15:00Z", "matchday": 15,
+     *               "homeTeam": {"name": "Getafe CF"}, "awayTeam": {"name": "Valencia CF"}}, ...]}
+     *
+     * @return partidos de esa jornada ordenados por fecha (lista vacía si no queda ninguno)
+     * @throws IOException si el JSON no tiene la forma esperada o aparece un equipo sin traducir
+     */
+    static List<PartidoPendiente> leerJornada(String json) throws IOException {
+        try {
+            JSONArray partidos = new JSONObject(json).getJSONArray("matches");
+
+            // 1.º pasada: la jornada más baja. Un partido aplazado de una jornada anterior también
+            // cuenta, porque es el siguiente que se va a jugar de esa jornada.
+            int jornada = Integer.MAX_VALUE;
+            for (int i = 0; i < partidos.length(); i++) {
+                jornada = Math.min(jornada, partidos.getJSONObject(i).getInt("matchday"));
+            }
+
+            // 2.º pasada: los partidos de esa jornada
+            List<PartidoPendiente> resultado = new ArrayList<>();
+            for (int i = 0; i < partidos.length(); i++) {
+                JSONObject partido = partidos.getJSONObject(i);
+                if (partido.getInt("matchday") == jornada) {
+                    resultado.add(new PartidoPendiente(
+                            diaEnEspana(partido.getString("utcDate")),
+                            nombreFootballData(partido.getJSONObject("homeTeam").getString("name")),
+                            nombreFootballData(partido.getJSONObject("awayTeam").getString("name"))));
+                }
+            }
+            resultado.sort(Comparator.comparing(PartidoPendiente::fecha));
+            return resultado;
+        } catch (JSONException | DateTimeParseException error) {
+            // org.json lanza JSONException si falta un campo o no es del tipo esperado
+            throw new IOException("Respuesta de football-data.org inesperada: " + error.getMessage(), error);
+        }
+    }
+
+    /** "2026-12-06T23:00:00Z" (UTC) → 7 de diciembre, porque en España ya es la 1 de la madrugada. */
+    static LocalDate diaEnEspana(String fechaUtc) {
+        return Instant.parse(fechaUtc).atZone(ZONA_ESPANA).toLocalDate();
+    }
+
+    /**
+     * @return el nombre que usan los CSV de Football-Data
+     * @throws IOException si el equipo no está en la tabla: así se ve el problema en vez de
+     *                     predecir un partido con un equipo que el modelo no conoce
+     */
+    static String nombreFootballData(String nombreApi) throws IOException {
+        String nombre = NOMBRES.get(nombreApi);
+        if (nombre == null) {
+            throw new IOException("Equipo de la API sin traducir: " + nombreApi);
+        }
+        return nombre;
+    }
+}

@@ -59,6 +59,16 @@ public final class ConexionMySql {
     }
 
     /**
+     * Lee un dato de configuración que no es de MySQL, por ejemplo la clave de la API del calendario.
+     * Igual que los datos de conexión: primero la variable de entorno y luego laliga.properties.
+     *
+     * @return el valor, o null si no está configurado
+     */
+    public static String configuracion(String variableEntorno, String claveArchivo) {
+        return valor(variableEntorno, claveArchivo, leerArchivo(ARCHIVO_CONFIGURACION));
+    }
+
+    /**
      * Valor de un dato de conexión: primero la variable de entorno y, si no existe, la clave del archivo.
      *
      * @return el valor, o null si no está en ninguno de los dos sitios
