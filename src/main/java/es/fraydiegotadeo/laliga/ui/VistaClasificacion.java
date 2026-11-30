@@ -38,7 +38,7 @@ public final class VistaClasificacion {
         Tablas.ajustarAlAncho(tabla);
 
         Label aviso = new Label("Clasificación calculada a partir de los resultados. En caso de empate a puntos se "
-                + "ordena por diferencia de goles, que no es exactamente el criterio oficial de LaLiga.");
+                + "aplican los enfrentamientos directos y después la diferencia de goles, como en LaLiga.");
         aviso.getStyleClass().add("texto-suave");
         aviso.setWrapText(true);
 
