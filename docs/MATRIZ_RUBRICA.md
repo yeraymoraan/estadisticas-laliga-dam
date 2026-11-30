@@ -54,7 +54,7 @@ en figuras y tablas, PDF. Entrega en una carpeta comprimida con el nombre `CICLO
 | RF-01 | CRUD de equipos | ❌ | Solo se crean equipos al importar. El tutor pide datos "que se introducen a través de la aplicación" |
 | RF-02 | Registrar, editar y eliminar partidos con validaciones | 🟡 | Validaciones en `PartidoHistorico` y en SQL; falta el formulario |
 | RF-03 | Filtrar por equipo, fecha y local/visitante | ✅ | Pantalla Partidos (30/11/2026): equipo, casa/fuera y fechas desde/hasta, combinables. Lógica en `FiltroPartidos` con 4 pruebas JUnit; probado en la aplicación con datos reales (Betis en casa desde el 1/11 → 1 partido) |
-| RF-04 | Estadísticas calculadas | 🟡 | Clasificación básica; faltan medias por equipo con tamaño de muestra |
+| RF-04 | Estadísticas calculadas | ✅ | Pantalla Equipos (30/11/2026): balance, racha y medias a favor/en contra en casa, fuera y total con el número de partidos con dato (N/D si no hay). `EstadisticasEquipoService` con 4 pruebas; comprobado en la aplicación (Alavés 2026/27: 20 GF y 19 GC, igual que la Clasificación) |
 | RF-05 | Liga con partidos finalizados y pendientes | ❌ | La temporada 2026/27 real (119 partidos jugados) cumple este papel |
 | RF-06 | Simular pendientes y calcular clasificación | ❌ | Monte Carlo previsto. **Lo pide expresamente el tutor** |
 

@@ -20,6 +20,9 @@ La aplicación tiene un menú a la izquierda con cuatro pantallas:
 - **Partidos**: todos los partidos de una temporada, separados por jornadas, con sus estadísticas. Se pueden
   filtrar por equipo, por campo (solo en casa o solo fuera) y por fechas (desde / hasta); "Quitar filtros"
   vuelve a la vista por jornadas.
+- **Equipos**: el balance de un equipo en la temporada (puntos, victorias, empates, derrotas y sus últimos 5
+  resultados) y sus medias por partido de goles, remates, córners, tarjetas y faltas, en casa, fuera y en total.
+  Cada media dice con cuántos partidos se ha calculado.
 
 Arriba se puede cambiar de temporada. Hay datos desde la 1993/94 hasta la actual.
 

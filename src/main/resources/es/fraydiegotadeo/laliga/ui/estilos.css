@@ -347,6 +347,21 @@
 .chip-acierto { -fx-background-color: #dcfce7; -fx-text-fill: #166534; }
 .chip-fallo { -fx-background-color: #fee2e2; -fx-text-fill: #991b1b; }
 
+/* Racha de la pantalla Equipos: un cuadrado por partido (V verde, E gris, D rojo) */
+.chip-racha {
+    -fx-font-size: 13px;
+    -fx-min-width: 30;
+    -fx-alignment: center;
+    -fx-padding: 5 0 5 0;
+}
+
+.chip-empate {
+    -fx-background-color: #e5e7eb;
+    -fx-text-fill: #374151;
+    -fx-font-weight: bold;
+    -fx-background-radius: 6;
+}
+
 /* ScrollPane sin borde ni fondo, para que se vean las tarjetas sobre el fondo de la ventana */
 .sin-fondo, .sin-fondo > .viewport {
     -fx-background-color: transparent;
