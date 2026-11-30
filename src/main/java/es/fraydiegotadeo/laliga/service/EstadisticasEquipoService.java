@@ -112,6 +112,42 @@ public final class EstadisticasEquipoService {
         return new Resumen(suyos.size(), enCasa, suyos.size() - enCasa, victorias, empates, derrotas, puntos, racha);
     }
 
+    /** @return los partidos en los que juega el equipo, ordenados por fecha */
+    public static List<PartidoVista> partidosDe(List<PartidoVista> partidos, String equipo) {
+        List<PartidoVista> suyos = new ArrayList<>();
+        for (PartidoVista partido : partidos) {
+            if (partido.local().equals(equipo) || partido.visitante().equals(equipo)) {
+                suyos.add(partido);
+            }
+        }
+        suyos.sort(Comparator.comparing(PartidoVista::fecha));
+        return suyos;
+    }
+
+    /**
+     * Puntos acumulados después de cada partido, para el gráfico de la ficha del equipo.
+     * Ejemplo: victoria, empate, derrota (con 3 puntos por victoria) → [3, 4, 4].
+     */
+    public static List<Integer> evolucionPuntos(List<PartidoVista> partidos, String equipo) {
+        List<Integer> evolucion = new ArrayList<>();
+        int puntos = 0;
+        for (PartidoVista partido : partidosDe(partidos, equipo)) {
+            String resultado = signo(partido, equipo);
+            if (resultado.equals("V")) {
+                puntos += ClasificacionService.puntosVictoria(partido.fecha());
+            } else if (resultado.equals("E")) {
+                puntos++;
+            }
+            evolucion.add(puntos);
+        }
+        return evolucion;
+    }
+
+    /** @return "V", "E" o "D" desde el punto de vista del equipo (que debe jugar el partido) */
+    public static String signo(PartidoVista partido, String equipo) {
+        return signo(partido, partido.local().equals(equipo));
+    }
+
     /** Tabla de medias del equipo: una fila por estadística. */
     public static List<Fila> medias(List<PartidoVista> partidos, String equipo) {
         List<Fila> filas = new ArrayList<>();

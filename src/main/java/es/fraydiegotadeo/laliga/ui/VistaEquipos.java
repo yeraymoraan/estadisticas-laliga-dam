@@ -1,97 +1,229 @@
 package es.fraydiegotadeo.laliga.ui;
 
+import es.fraydiegotadeo.laliga.model.FichaClub;
 import es.fraydiegotadeo.laliga.model.NombresEquipos;
 import es.fraydiegotadeo.laliga.model.PartidoVista;
 import es.fraydiegotadeo.laliga.service.EstadisticasEquipoService;
 import javafx.collections.FXCollections;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
+import javafx.scene.chart.LineChart;
+import javafx.scene.chart.NumberAxis;
+import javafx.scene.chart.XYChart;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.control.TableCell;
+import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
-import javafx.util.StringConverter;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
- * Pantalla "Equipos": balance, racha y medias por partido de un equipo en la temporada elegida,
- * separando lo que hace en casa y fuera. Los cálculos los hace EstadisticasEquipoService.
+ * Pantalla "Equipos": ficha de un equipo en la temporada elegida.
+ * - Cabecera: escudo, nombre y datos del club (fundación, estadio y colores, de football-data.org).
+ * - Balance: puntos, victorias, empates, derrotas y los últimos 5 resultados.
+ * - Gráfico de los puntos acumulados partido a partido y tabla de medias en casa y fuera.
+ * - Lista de sus partidos con el escudo del rival.
+ * Los cálculos los hace EstadisticasEquipoService; esta clase solo los pinta.
  */
 public final class VistaEquipos {
 
+    /** Colores que da la API en inglés → español. Los que no estén se muestran tal cual. */
+    private static final Map<String, String> COLORES = new HashMap<>();
+
+    static {
+        COLORES.put("Black", "negro");
+        COLORES.put("Blue", "azul");
+        COLORES.put("Crimson", "granate");
+        COLORES.put("Green", "verde");
+        COLORES.put("Navy Blue", "azul marino");
+        COLORES.put("Orange", "naranja");
+        COLORES.put("Purple", "morado");
+        COLORES.put("Red", "rojo");
+        COLORES.put("Sky Blue", "celeste");
+        COLORES.put("White", "blanco");
+        COLORES.put("Yellow", "amarillo");
+    }
+
     private final ComboBox<String> selectorEquipo = new ComboBox<>();
+    private final HBox escudo = new HBox();
+    private final Label nombre = new Label();
+    private final Label datosClub = new Label();
     private final Label balance = new Label();
     private final Label detalle = new Label();
     private final HBox racha = new HBox(6);
-    private final TableView<EstadisticasEquipoService.Fila> tabla = new TableView<>();
-    private final VBox raiz;
+    private final NumberAxis ejePartidos = new NumberAxis();
+    private final NumberAxis ejePuntos = new NumberAxis();
+    private final LineChart<Number, Number> grafico = new LineChart<>(ejePartidos, ejePuntos);
+    private final TableView<EstadisticasEquipoService.Fila> tablaMedias = new TableView<>();
+    private final TableView<PartidoVista> tablaPartidos = new TableView<>();
+    private final ScrollPane raiz;
 
     private List<PartidoVista> partidos = new ArrayList<>();
+    private Map<String, FichaClub> fichas = new HashMap<>();
+    /** Equipo que se está enseñando; lo usan las columnas de la tabla de partidos. */
+    private String equipoActual;
 
     public VistaEquipos() {
-        // El selector guarda el nombre de Football-Data ("Ath Madrid") y enseña el completo
-        selectorEquipo.setConverter(new StringConverter<>() {
-            @Override
-            public String toString(String equipo) {
-                if (equipo == null) {
-                    return "";
-                }
-                return NombresEquipos.completo(equipo);
-            }
-
-            @Override
-            public String fromString(String texto) {
-                return null; // No se usa: el selector no deja escribir
-            }
-        });
-        selectorEquipo.setPromptText("Elige un equipo");
-        selectorEquipo.setPrefWidth(260);
-        selectorEquipo.setOnAction(evento -> mostrarEquipo());
-
-        Tablas.agregarColumna(tabla, "ESTADÍSTICA", EstadisticasEquipoService.Fila::estadistica, 170)
-                .getStyleClass().add("celda-negrita");
-        Tablas.agregarColumnaCentrada(tabla, "EN CASA", fila -> fila.casa().texto(), 150);
-        Tablas.agregarColumnaCentrada(tabla, "FUERA", fila -> fila.fuera().texto(), 150);
-        Tablas.agregarColumnaCentrada(tabla, "TOTAL", fila -> fila.total().texto(), 150)
-                .getStyleClass().add("celda-negrita");
-        Tablas.agregarColumnaCentrada(tabla, "PARTIDOS CON DATO", fila -> String.valueOf(fila.total().partidos()), 150);
-        tabla.setPlaceholder(new Label("Cargando equipos..."));
-        Tablas.ajustarAlAncho(tabla);
+        prepararSelector();
+        prepararGrafico();
+        prepararTablaMedias();
+        prepararTablaPartidos();
 
         Label aviso = new Label("Medias por partido: «a favor - en contra». Por ejemplo, en Goles «1,50 - 0,80» son "
-                + "1,5 goles marcados y 0,8 recibidos por partido. Si la fuente no tiene un dato en un partido, "
-                + "ese partido no cuenta (N/D no es 0); por eso se indica con cuántos partidos se ha calculado.");
+                + "1,5 goles marcados y 0,8 recibidos por partido. N.º es el número de partidos con ese dato: si la "
+                + "fuente no lo tiene, el partido no cuenta (N/D no es 0). Escudos y datos del club: football-data.org.");
         aviso.getStyleClass().add("texto-suave");
         aviso.setWrapText(true);
 
-        raiz = new VBox(12, selectorEquipo, crearResumen(), tabla, aviso);
-        VBox.setVgrow(tabla, Priority.ALWAYS);
+        // Gráfico y medias uno al lado del otro, cada uno con la mitad del ancho
+        VBox cajaGrafico = tarjeta("PUNTOS PARTIDO A PARTIDO", grafico);
+        VBox cajaMedias = tarjeta("MEDIAS POR PARTIDO", tablaMedias);
+        // El gráfico ocupa el ancho que sobre; la tabla de medias necesita al menos 600 px para no cortar los números
+        HBox.setHgrow(cajaGrafico, Priority.ALWAYS);
+        cajaGrafico.setPrefWidth(0);
+        cajaMedias.setMinWidth(600);
+        HBox fila = new HBox(16, cajaGrafico, cajaMedias);
+
+        VBox contenido = new VBox(14, selectorEquipo, crearCabecera(), fila,
+                tarjeta("PARTIDOS DE LA TEMPORADA", tablaPartidos), aviso);
+        contenido.getStyleClass().add("contenido-ficha");
+
+        // ScrollPane: la ficha es más alta que la ventana, así se puede bajar con la rueda del ratón
+        raiz = new ScrollPane(contenido);
+        raiz.setFitToWidth(true);
+        raiz.getStyleClass().add("sin-fondo");
     }
 
-    /** Tarjeta de arriba: puntos, balance de resultados y racha de los últimos partidos. */
-    private Node crearResumen() {
-        Label titulo = new Label("BALANCE DE LA TEMPORADA");
-        titulo.getStyleClass().add("resumen-titulo");
+    /** Selector de equipo con el escudo al lado de cada nombre de la lista. */
+    private void prepararSelector() {
+        selectorEquipo.setPromptText("Elige un equipo");
+        selectorEquipo.setPrefWidth(280);
+        // Cada elemento de la lista (y el elegido) se pinta con una celda propia para poner el escudo
+        selectorEquipo.setCellFactory(lista -> new CeldaEquipo());
+        selectorEquipo.setButtonCell(new CeldaEquipo());
+        selectorEquipo.setOnAction(evento -> mostrarEquipo());
+    }
+
+    /** Celda del selector: el escudo como imagen (graphic) y el nombre completo como texto. */
+    private static final class CeldaEquipo extends ListCell<String> {
+        @Override
+        protected void updateItem(String equipo, boolean vacia) {
+            super.updateItem(equipo, vacia);
+            if (vacia || equipo == null) {
+                setGraphic(null);
+                setText(null);
+            } else {
+                setGraphic(Escudos.icono(equipo, 20));
+                setText(NombresEquipos.completo(equipo));
+            }
+        }
+    }
+
+    private void prepararGrafico() {
+        ejePartidos.setLabel("Partidos jugados");
+        ejePuntos.setLabel("Puntos");
+        grafico.setLegendVisible(false);
+        grafico.setAnimated(false);
+        grafico.setPrefHeight(320);
+    }
+
+    private void prepararTablaMedias() {
+        Tablas.agregarColumna(tablaMedias, "ESTADÍSTICA", EstadisticasEquipoService.Fila::estadistica, 130)
+                .getStyleClass().add("celda-negrita");
+        Tablas.agregarColumnaCentrada(tablaMedias, "EN CASA", fila -> fila.casa().texto(), 115);
+        Tablas.agregarColumnaCentrada(tablaMedias, "FUERA", fila -> fila.fuera().texto(), 115);
+        Tablas.agregarColumnaCentrada(tablaMedias, "TOTAL", fila -> fila.total().texto(), 115)
+                .getStyleClass().add("celda-negrita");
+        Tablas.agregarColumnaCentrada(tablaMedias, "N.º", fila -> String.valueOf(fila.total().partidos()), 55);
+        tablaMedias.setPlaceholder(new Label("Cargando equipos..."));
+        tablaMedias.setPrefHeight(320);
+        Tablas.ajustarAlAncho(tablaMedias);
+    }
+
+    private void prepararTablaPartidos() {
+        Tablas.agregarColumna(tablaPartidos, "FECHA", partido -> Tablas.fecha(partido.fecha()), 100);
+        Tablas.agregarColumnaCentrada(tablaPartidos, "CAMPO", this::campo, 80);
+        Tablas.agregarColumnaEquipo(tablaPartidos, "RIVAL", this::rival, 230);
+        Tablas.agregarColumnaCentrada(tablaPartidos, "RESULTADO", this::resultado, 100)
+                .getStyleClass().add("celda-negrita");
+        TableColumn<PartidoVista, String> signo = Tablas.agregarColumnaCentrada(tablaPartidos, "",
+                partido -> EstadisticasEquipoService.signo(partido, equipoActual), 60);
+        // La columna del resultado V / E / D se pinta como un cuadradito de color, igual que la racha
+        signo.setCellFactory(columna -> new TableCell<>() {
+            @Override
+            protected void updateItem(String valor, boolean vacia) {
+                super.updateItem(valor, vacia);
+                if (vacia || valor == null) {
+                    setGraphic(null);
+                } else {
+                    setGraphic(chipResultado(valor));
+                }
+            }
+        });
+        Tablas.agregarColumnaCentrada(tablaPartidos, "CÓRNERS", this::corners, 90);
+        Tablas.agregarColumnaCentrada(tablaPartidos, "AMARILLAS", this::amarillas, 90);
+        tablaPartidos.setPlaceholder(new Label("Sin partidos"));
+        tablaPartidos.setPrefHeight(420);
+        Tablas.ajustarAlAncho(tablaPartidos);
+    }
+
+    /** Tarjeta de arriba: escudo grande y datos del club a la izquierda, balance y racha a la derecha. */
+    private Node crearCabecera() {
+        nombre.getStyleClass().add("titulo-equipo");
+        datosClub.getStyleClass().add("texto-suave");
+        datosClub.setWrapText(true);
+        VBox identidad = new VBox(4, nombre, datosClub);
+        identidad.setAlignment(Pos.CENTER_LEFT);
+        HBox izquierda = new HBox(16, escudo, identidad);
+        izquierda.setAlignment(Pos.CENTER_LEFT);
+
+        Label tituloBalance = new Label("BALANCE DE LA TEMPORADA");
+        tituloBalance.getStyleClass().add("resumen-titulo");
         balance.getStyleClass().add("resumen-numero");
         detalle.getStyleClass().add("texto-suave");
+        VBox cajaBalance = new VBox(2, tituloBalance, balance, detalle);
+        cajaBalance.setMinWidth(Region.USE_PREF_SIZE);
 
         Label tituloRacha = new Label("ÚLTIMOS PARTIDOS");
         tituloRacha.getStyleClass().add("resumen-titulo");
         racha.setAlignment(Pos.CENTER_LEFT);
+        VBox cajaRacha = new VBox(8, tituloRacha, racha);
 
-        VBox izquierda = new VBox(2, titulo, balance, detalle);
-        VBox derecha = new VBox(8, tituloRacha, racha);
-        HBox tarjeta = new HBox(60, izquierda, derecha);
-        tarjeta.getStyleClass().add("tarjeta");
-        return tarjeta;
+        Region hueco = new Region();
+        HBox.setHgrow(hueco, Priority.ALWAYS);
+        HBox cabecera = new HBox(40, izquierda, hueco, cajaBalance, cajaRacha);
+        cabecera.setAlignment(Pos.CENTER_LEFT);
+        cabecera.getStyleClass().add("tarjeta");
+        return cabecera;
+    }
+
+    /** Tarjeta blanca con un título pequeño arriba. */
+    private static VBox tarjeta(String titulo, Node contenido) {
+        Label etiqueta = new Label(titulo);
+        etiqueta.getStyleClass().add("resumen-titulo");
+        VBox caja = new VBox(10, etiqueta, contenido);
+        caja.getStyleClass().add("tarjeta");
+        return caja;
     }
 
     public Node getRaiz() {
         return raiz;
+    }
+
+    /** Recibe los datos de los clubes (escudo, fundación...) descargados de football-data.org. */
+    public void mostrarFichas(Map<String, FichaClub> fichasClubes) {
+        fichas = fichasClubes;
+        mostrarEquipo();
     }
 
     /** Recibe los partidos de la temporada. Si el equipo elegido sigue en ella, se mantiene. */
@@ -108,36 +240,139 @@ public final class VistaEquipos {
         mostrarEquipo();
     }
 
-    /** Calcula y enseña las estadísticas del equipo elegido. */
+    /** Calcula y enseña la ficha del equipo elegido. */
     private void mostrarEquipo() {
         String equipo = selectorEquipo.getValue();
         if (equipo == null) {
             return;
         }
+        equipoActual = equipo;
+
+        escudo.getChildren().setAll(Escudos.icono(equipo, 72));
+        nombre.setText(NombresEquipos.completo(equipo));
+        datosClub.setText(textoClub(fichas.get(equipo)));
+
         EstadisticasEquipoService.Resumen resumen = EstadisticasEquipoService.resumen(partidos, equipo);
         balance.setText(resumen.puntos() + " puntos");
         detalle.setText(resumen.jugados() + " jugados (" + resumen.enCasa() + " en casa y " + resumen.fuera()
-                + " fuera) · " + resumen.victorias() + " victorias, " + resumen.empates() + " empates y "
+                + " fuera)\n" + resumen.victorias() + " victorias, " + resumen.empates() + " empates y "
                 + resumen.derrotas() + " derrotas");
-
         racha.getChildren().clear();
         for (String signo : resumen.racha()) {
-            Label chip = new Label(signo);
-            chip.getStyleClass().addAll("chip-racha", claseRacha(signo));
-            racha.getChildren().add(chip);
+            racha.getChildren().add(chipResultado(signo));
         }
 
-        tabla.setItems(FXCollections.observableArrayList(EstadisticasEquipoService.medias(partidos, equipo)));
+        mostrarGrafico(EstadisticasEquipoService.evolucionPuntos(partidos, equipo));
+        tablaMedias.setItems(FXCollections.observableArrayList(EstadisticasEquipoService.medias(partidos, equipo)));
+        tablaPartidos.setItems(FXCollections.observableArrayList(EstadisticasEquipoService.partidosDe(partidos, equipo)));
     }
 
-    /** Color del resultado: verde si ganó, gris si empató y rojo si perdió. */
-    private static String claseRacha(String signo) {
+    /** Una línea con los puntos acumulados: en el eje X el número de partido y en el Y los puntos. */
+    private void mostrarGrafico(List<Integer> evolucion) {
+        XYChart.Series<Number, Number> serie = new XYChart.Series<>();
+        serie.getData().add(new XYChart.Data<>(0, 0));
+        for (int i = 0; i < evolucion.size(); i++) {
+            serie.getData().add(new XYChart.Data<>(i + 1, evolucion.get(i)));
+        }
+        grafico.getData().setAll(List.of(serie));
+
+        // Escalas fijas con números enteros: con la automática salían "2,5 partidos" o "17,5 puntos"
+        int jugados = evolucion.size();
+        int puntos = 0;
+        if (!evolucion.isEmpty()) {
+            puntos = evolucion.get(evolucion.size() - 1);
+        }
+        ejePartidos.setAutoRanging(false);
+        ejePartidos.setLowerBound(0);
+        ejePartidos.setUpperBound(Math.max(jugados, 1));
+        ejePartidos.setTickUnit(jugados <= 20 ? 2 : 5);
+        ejePuntos.setAutoRanging(false);
+        ejePuntos.setLowerBound(0);
+        // El máximo se redondea hacia arriba al siguiente múltiplo de 5 (19 → 20, 20 → 25)
+        ejePuntos.setUpperBound((puntos / 5 + 1) * 5);
+        ejePuntos.setTickUnit(puntos <= 50 ? 5 : 10);
+        ejePartidos.setMinorTickVisible(false);
+        ejePuntos.setMinorTickVisible(false);
+    }
+
+    /**
+     * "Fundado en 1903 · Estadio Wanda Metropolitano · Colores: rojo, blanco y azul".
+     * Los equipos que no están en la temporada actual no tienen ficha en la API.
+     */
+    private static String textoClub(FichaClub ficha) {
+        if (ficha == null) {
+            return "Sin datos del club (football-data.org solo los da de los equipos de la temporada actual)";
+        }
+        List<String> partes = new ArrayList<>();
+        if (ficha.fundado() != null) {
+            partes.add("Fundado en " + ficha.fundado());
+        }
+        if (ficha.estadio() != null) {
+            partes.add("Estadio: " + ficha.estadio());
+        }
+        if (ficha.colores() != null) {
+            partes.add("Colores: " + traducirColores(ficha.colores()));
+        }
+        return String.join(" · ", partes);
+    }
+
+    /** "Red / White / Blue" → "rojo, blanco y azul". */
+    static String traducirColores(String colores) {
+        String[] partes = colores.split("/");
+        List<String> traducidos = new ArrayList<>();
+        for (String parte : partes) {
+            String color = parte.trim();
+            traducidos.add(COLORES.getOrDefault(color, color));
+        }
+        if (traducidos.size() == 1) {
+            return traducidos.get(0);
+        }
+        // Todos menos el último separados por comas y el último con "y"
+        String ultimo = traducidos.remove(traducidos.size() - 1);
+        return String.join(", ", traducidos) + " y " + ultimo;
+    }
+
+    /** Cuadradito V (verde), E (gris) o D (rojo). */
+    private static Label chipResultado(String signo) {
+        Label chip = new Label(signo);
+        chip.getStyleClass().add("chip-racha");
         if (signo.equals("V")) {
-            return "chip-acierto";
+            chip.getStyleClass().add("chip-acierto");
+        } else if (signo.equals("E")) {
+            chip.getStyleClass().add("chip-empate");
+        } else {
+            chip.getStyleClass().add("chip-fallo");
         }
-        if (signo.equals("E")) {
-            return "chip-empate";
+        return chip;
+    }
+
+    private String campo(PartidoVista partido) {
+        return partido.local().equals(equipoActual) ? "Casa" : "Fuera";
+    }
+
+    private String rival(PartidoVista partido) {
+        return partido.local().equals(equipoActual) ? partido.visitante() : partido.local();
+    }
+
+    /** Resultado con los goles del equipo primero: si perdió 0-2 en casa o fuera, sale "0 - 2". */
+    private String resultado(PartidoVista partido) {
+        if (partido.local().equals(equipoActual)) {
+            return partido.golesLocal() + " - " + partido.golesVisitante();
         }
-        return "chip-fallo";
+        return partido.golesVisitante() + " - " + partido.golesLocal();
+    }
+
+    private String corners(PartidoVista partido) {
+        if (partido.local().equals(equipoActual)) {
+            return PartidoVista.par(partido.cornersLocal(), partido.cornersVisitante());
+        }
+        return PartidoVista.par(partido.cornersVisitante(), partido.cornersLocal());
+    }
+
+    private String amarillas(PartidoVista partido) {
+        if (partido.local().equals(equipoActual)) {
+            return PartidoVista.par(partido.amarillasLocal(), partido.amarillasVisitante());
+        }
+        return PartidoVista.par(partido.amarillasVisitante(), partido.amarillasLocal());
     }
 }

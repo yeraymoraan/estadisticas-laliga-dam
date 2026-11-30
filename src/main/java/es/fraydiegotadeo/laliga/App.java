@@ -7,6 +7,8 @@ import es.fraydiegotadeo.laliga.service.ActualizacionService;
 import es.fraydiegotadeo.laliga.service.ClasificacionService;
 import es.fraydiegotadeo.laliga.service.PrediccionService;
 import es.fraydiegotadeo.laliga.service.SimulacionService;
+import es.fraydiegotadeo.laliga.service.ClubesService;
+import es.fraydiegotadeo.laliga.ui.Escudos;
 import es.fraydiegotadeo.laliga.ui.VistaClasificacion;
 import es.fraydiegotadeo.laliga.ui.VistaEquipos;
 import es.fraydiegotadeo.laliga.ui.VistaPartidos;
@@ -108,7 +110,8 @@ public final class App extends Application {
         botonJornada.setSelected(true);
         mostrarJornada();
 
-        // Primero se enseña lo que ya hay en MySQL y después se buscan datos nuevos en internet
+        // Primero se enseña lo que ya hay en MySQL y en data/ y después se buscan datos nuevos en internet
+        vistaEquipos.mostrarFichas(ClubesService.cargar());
         cargarTemporadas();
         actualizarDatos();
     }
@@ -250,6 +253,9 @@ public final class App extends Application {
         };
         tarea.setOnSucceeded(evento -> {
             botonActualizar.setDisable(false);
+            // Puede haber escudos nuevos: se vuelven a buscar en el disco al repintar las pantallas
+            Escudos.olvidarCache();
+            vistaEquipos.mostrarFichas(ClubesService.cargar());
             cargarTemporadas();
             estado.setText(textoResumen(tarea.getValue()));
             predecirProximaJornada();

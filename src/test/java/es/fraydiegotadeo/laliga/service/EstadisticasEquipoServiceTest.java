@@ -64,6 +64,16 @@ class EstadisticasEquipoServiceTest {
     }
 
     @Test
+    void evolucionDePuntosYPartidosDelEquipo() {
+        // Victoria (3), empate (4) y derrota (4); el Celta - Getafe no es del Betis
+        assertEquals(List.of(3, 4, 4), EstadisticasEquipoService.evolucionPuntos(PARTIDOS, "Betis"));
+        assertEquals(3, EstadisticasEquipoService.partidosDe(PARTIDOS, "Betis").size());
+        assertEquals("E", EstadisticasEquipoService.signo(PARTIDOS.get(1), "Betis"));
+        assertEquals("E", EstadisticasEquipoService.signo(PARTIDOS.get(1), "Celta"));
+        assertEquals("D", EstadisticasEquipoService.signo(PARTIDOS.get(2), "Betis"));
+    }
+
+    @Test
     void equiposOrdenadosPorNombreCompleto() {
         // "Betis" se muestra como "Real Betis", así que va después de "Getafe"
         assertEquals(List.of("Celta", "Getafe", "Betis", "Sevilla"), EstadisticasEquipoService.equipos(PARTIDOS));

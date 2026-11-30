@@ -1,6 +1,5 @@
 package es.fraydiegotadeo.laliga.ui;
 
-import es.fraydiegotadeo.laliga.model.NombresEquipos;
 import es.fraydiegotadeo.laliga.service.SimulacionService;
 import javafx.collections.FXCollections;
 import javafx.scene.Node;
@@ -27,7 +26,7 @@ public final class VistaSimulacion {
 
     public VistaSimulacion() {
         tabla.getColumns().add(Tablas.crearColumnaPosicion());
-        Tablas.agregarColumna(tabla, "EQUIPO", fila -> NombresEquipos.completo(fila.equipo()), 210);
+        Tablas.agregarColumnaEquipo(tabla, "EQUIPO", fila -> fila.equipo(), 210);
         Tablas.agregarColumnaCentrada(tabla, "PTS HOY", fila -> String.valueOf(fila.puntosActuales()), 75);
         Tablas.agregarColumnaCentrada(tabla, "PTS FINAL", fila -> decimal(fila.puntosMedios()), 85)
                 .getStyleClass().add("celda-negrita");

@@ -1,6 +1,5 @@
 package es.fraydiegotadeo.laliga.ui;
 
-import es.fraydiegotadeo.laliga.model.NombresEquipos;
 import es.fraydiegotadeo.laliga.service.Prediccion;
 import es.fraydiegotadeo.laliga.service.PrediccionService;
 import javafx.geometry.Pos;
@@ -165,11 +164,9 @@ public final class VistaPrediccion {
             cabecera.getChildren().add(crearEtiquetaResultado(partido));
         }
 
-        Label local = new Label(NombresEquipos.completo(prediccion.local()));
+        HBox local = Escudos.conNombre(prediccion.local(), 26, "tarjeta-equipo");
         Label contra = new Label("vs");
-        Label visitante = new Label(NombresEquipos.completo(prediccion.visitante()));
-        local.getStyleClass().add("tarjeta-equipo");
-        visitante.getStyleClass().add("tarjeta-equipo");
+        HBox visitante = Escudos.conNombre(prediccion.visitante(), 26, "tarjeta-equipo");
         contra.getStyleClass().add("texto-suave");
         HBox equipos = new HBox(8, local, contra, visitante);
         equipos.setAlignment(Pos.CENTER_LEFT);
