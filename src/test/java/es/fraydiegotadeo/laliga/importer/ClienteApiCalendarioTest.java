@@ -6,6 +6,8 @@ import org.junit.jupiter.api.Test;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -37,6 +39,20 @@ class ClienteApiCalendarioTest {
         // Ordenados por fecha: primero el del día 5
         assertEquals(new PartidoPendiente(LocalDate.of(2026, 12, 5), "Ath Bilbao", "Real Madrid"), jornada.get(0));
         assertEquals(new PartidoPendiente(LocalDate.of(2026, 12, 7), "Ath Madrid", "Betis"), jornada.get(1));
+    }
+
+    @Test
+    void unPartidoAplazadoSueltoNoCuentaComoJornada() {
+        // Caso real del 30/11/2026: jornada 8 con 1 partido aplazado, la 14 con 1 por jugar
+        // y la 15 entera (10). La próxima jornada es la 15.
+        TreeMap<Integer, Integer> pendientes = new TreeMap<>(Map.of(8, 1, 14, 1, 15, 10, 16, 10));
+        assertEquals(15, ClienteApiCalendario.elegirJornada(pendientes));
+
+        // Una jornada con un aplazado (9 de 10 pendientes) sigue siendo la próxima
+        assertEquals(15, ClienteApiCalendario.elegirJornada(new TreeMap<>(Map.of(15, 9, 16, 10))));
+        // Final de temporada: solo quedan partidos sueltos → la más baja
+        assertEquals(37, ClienteApiCalendario.elegirJornada(new TreeMap<>(Map.of(37, 1, 38, 2))));
+        assertEquals(-1, ClienteApiCalendario.elegirJornada(new TreeMap<>()));
     }
 
     @Test

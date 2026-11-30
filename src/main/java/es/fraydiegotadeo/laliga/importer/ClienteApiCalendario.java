@@ -21,6 +21,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 
 /**
  * Cliente de la API REST de football-data.org, que se usa solo para el calendario de la próxima jornada.
@@ -40,6 +41,9 @@ public final class ClienteApiCalendario {
      */
     private static final String URL =
             "https://api.football-data.org/v4/competitions/PD/matches?status=SCHEDULED,TIMED";
+
+    /** Con 20 equipos cada jornada tiene 10 partidos. */
+    private static final int PARTIDOS_POR_JORNADA = 10;
 
     /** La API da las horas en UTC; el día del partido se calcula con la hora de España. */
     private static final ZoneId ZONA_ESPANA = ZoneId.of("Europe/Madrid");
@@ -115,7 +119,10 @@ public final class ClienteApiCalendario {
     }
 
     /**
-     * Lee la respuesta JSON y se queda con la jornada más baja que queda por jugar.
+     * Lee la respuesta JSON y se queda con la próxima jornada: la de número más bajo que todavía tiene
+     * pendientes más de la mitad de sus partidos. No vale con "la jornada más baja" porque la API también
+     * devuelve partidos aplazados sueltos: el 30/11/2026 la jornada más baja pendiente era la 8, con un
+     * solo partido (Rayo - Athletic, aplazado al 9/12), y se habría enseñado como si fuera toda la jornada.
      * Es static y no hace ninguna petición para poder probarlo con un JSON de ejemplo.
      *
      * Forma de la respuesta (solo los campos que se usan):
@@ -129,14 +136,17 @@ public final class ClienteApiCalendario {
         try {
             JSONArray partidos = new JSONObject(json).getJSONArray("matches");
 
-            // 1.º pasada: la jornada más baja. Un partido aplazado de una jornada anterior también
-            // cuenta, porque es el siguiente que se va a jugar de esa jornada.
-            int jornada = Integer.MAX_VALUE;
+            // 1.ª pasada: cuántos partidos pendientes tiene cada jornada.
+            // TreeMap guarda las claves ordenadas, así se recorren las jornadas de menor a mayor.
+            TreeMap<Integer, Integer> pendientesPorJornada = new TreeMap<>();
             for (int i = 0; i < partidos.length(); i++) {
-                jornada = Math.min(jornada, partidos.getJSONObject(i).getInt("matchday"));
+                int numero = partidos.getJSONObject(i).getInt("matchday");
+                // merge: si la jornada aún no está en el mapa guarda 1; si ya está, le suma 1
+                pendientesPorJornada.merge(numero, 1, Integer::sum);
             }
+            int jornada = elegirJornada(pendientesPorJornada);
 
-            // 2.º pasada: los partidos de esa jornada
+            // 2.ª pasada: los partidos de esa jornada
             List<PartidoPendiente> resultado = new ArrayList<>();
             for (int i = 0; i < partidos.length(); i++) {
                 JSONObject partido = partidos.getJSONObject(i);
@@ -153,6 +163,23 @@ public final class ClienteApiCalendario {
             // org.json lanza JSONException si falta un campo o no es del tipo esperado
             throw new IOException("Respuesta de football-data.org inesperada: " + error.getMessage(), error);
         }
+    }
+
+    /**
+     * @param pendientesPorJornada número de jornada → partidos que le quedan, ordenado de menor a mayor
+     * @return la primera jornada con más de la mitad de sus partidos pendientes; si no hay ninguna
+     *         (final de temporada con partidos sueltos), la más baja; -1 si no queda ningún partido
+     */
+    static int elegirJornada(TreeMap<Integer, Integer> pendientesPorJornada) {
+        for (Map.Entry<Integer, Integer> entrada : pendientesPorJornada.entrySet()) {
+            if (entrada.getValue() > PARTIDOS_POR_JORNADA / 2) {
+                return entrada.getKey();
+            }
+        }
+        if (pendientesPorJornada.isEmpty()) {
+            return -1;
+        }
+        return pendientesPorJornada.firstKey();
     }
 
     /** "2026-12-06T23:00:00Z" (UTC) → 7 de diciembre, porque en España ya es la 1 de la madrugada. */
