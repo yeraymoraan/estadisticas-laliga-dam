@@ -73,4 +73,6 @@ Conclusiones:
 - La fuerza en casa y fuera se calcula por separado: si un equipo apenas ha jugado fuera, el modelo lo
   trata fuera de casa como un equipo medio. Lo detectó la prueba `elEquipoMuchoMejorSaleCampeonCasiSiempre`
   con una liga de 4 equipos en la que un equipo había jugado toda la ida en casa.
-- El orden de la clasificación usa la diferencia de goles en los empates, no el criterio oficial (INC-07).
+- Dentro de cada simulación, los empates a puntos se ordenan por diferencia de goles y goles a favor, sin los
+  enfrentamientos directos que sí aplica la pantalla Clasificación (INC-07). Se ha dejado así porque habría que
+  guardar los resultados de cada una de las simulaciones; solo cambia el orden entre equipos empatados.
