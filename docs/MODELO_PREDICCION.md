@@ -35,13 +35,16 @@ no tiene un dato (por ejemplo, córners antes de 2000), el resultado es **N/D**.
 - Partidos de la **temporada actual y la anterior** guardados en MySQL.
 - **Solo partidos anteriores a la fecha** del partido que se predice (sin fuga de información futura).
   Lo comprueba la prueba `ModeloPoissonTest.noUsaPartidosDelMismoDiaNiPosteriores`.
-- Calendario de la próxima jornada: `fixtures.csv` de football-data.co.uk (mismos nombres de equipo).
+- Calendario de la próxima jornada: `fixtures.csv` de football-data.co.uk (mismos nombres de equipo). Cuando todos
+  sus partidos ya se han jugado y hay clave configurada, la jornada siguiente se pide a la API REST de
+  football-data.org (`importer.ClienteApiCalendario`), que traduce sus nombres de equipo a los de los CSV.
 
 ## Clases
 
 | Clase | Qué hace |
 |---|---|
 | `importer.CsvCalendarioParser` | Descarga `fixtures.csv` con `HttpClient` y lee los partidos SP1 |
+| `importer.ClienteApiCalendario` | Pide la próxima jornada a la API REST de football-data.org (JSON con org.json) |
 | `model.PartidoPendiente` | Partido sin jugar (fecha, local, visitante) |
 | `service.MediasEquipos` | Medias de una estadística por equipo, en casa y fuera, con suavizado |
 | `service.ModeloPoisson` | Calcula λ y las probabilidades de cada partido |

@@ -56,6 +56,11 @@ añade sin repetir los que ya tenía. Si no hay internet, funciona con lo que ya
 En vez del archivo `laliga.properties` también se pueden usar las variables de entorno `LALIGA_DB_URL`,
 `LALIGA_DB_USER` y `LALIGA_DB_PASSWORD` (en `.env.example` hay un ejemplo).
 
+**Opcional: calendario de football-data.org.** El calendario de football-data.co.uk tarda unos días en publicar la
+jornada siguiente. Con una clave gratuita de [football-data.org](https://www.football-data.org/client/register) la
+aplicación pide la próxima jornada a su API REST en cuanto la anterior se ha jugado entera. La clave se guarda en la
+variable de entorno `LALIGA_API_KEY` o en `laliga.properties` (`api.clave=`); nunca se escribe en el código.
+
 ## Cómo funcionan las predicciones
 
 Para cada partido calculo los goles que se espera que marque cada equipo, según lo que marca y lo que encaja en casa
@@ -99,8 +104,10 @@ necesitan base de datos. Se pasan con botón derecho sobre `src/test/java` → R
 - Football-Data publica los resultados con unos días de retraso, así que la aplicación siempre va un poco por detrás.
 - Los CSV no traen el número de jornada, así que lo calculo contando los partidos de cada equipo. Un partido aplazado
   sale en la jornada en la que se jugó.
-- En la clasificación, cuando dos equipos empatan a puntos se ordenan por diferencia de goles, que no es exactamente
-  lo que hace LaLiga (allí se mira primero el enfrentamiento directo).
+- En la clasificación, cuando dos equipos empatan a puntos se mira primero el enfrentamiento directo y después la
+  diferencia de goles, como en LaLiga. No se aplica el juego limpio (fair play).
+- Sin clave de football-data.org, cuando se termina una jornada la pantalla Próxima jornada enseña sus resultados
+  hasta que football-data.co.uk publica la siguiente.
 - Las estadísticas que no existen en una temporada (por ejemplo, los córners de los años 90) salen como "N/D".
 
 ## Más información

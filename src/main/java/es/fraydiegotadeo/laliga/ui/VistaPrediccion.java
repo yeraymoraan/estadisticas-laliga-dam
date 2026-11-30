@@ -99,6 +99,12 @@ public final class VistaPrediccion {
         if (jornada.sinConexion()) {
             texto += " · sin conexión, calendario guardado";
         }
+        if (jornada.desdeApi()) {
+            texto += " · calendario de football-data.org (las fechas pueden cambiar)";
+        }
+        if (jornada.avisoApi() != null) {
+            texto += " · no se pudo consultar la jornada siguiente: " + jornada.avisoApi();
+        }
         fechasJornada.setText(texto);
     }
 

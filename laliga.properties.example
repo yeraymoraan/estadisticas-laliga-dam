@@ -4,3 +4,7 @@
 url=jdbc:mysql://localhost:3306/laliga_dam?serverTimezone=Europe/Madrid
 usuario=laliga_app
 password=CAMBIAR_POR_TU_CLAVE
+
+# Opcional: clave gratuita de https://www.football-data.org para el calendario de la próxima jornada.
+# Sin ella la aplicación usa solo el calendario de football-data.co.uk.
+api.clave=
