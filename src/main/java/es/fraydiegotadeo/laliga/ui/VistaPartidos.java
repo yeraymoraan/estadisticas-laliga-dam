@@ -64,8 +64,8 @@ public final class VistaPartidos {
         tabla.setPlaceholder(new Label("Cargando partidos..."));
         Tablas.ajustarAlAncho(tabla);
 
-        Label aviso = new Label("La jornada se calcula con los partidos que lleva cada equipo; "
-                + "un partido aplazado aparece en la jornada en la que se jugó.");
+        Label aviso = new Label("En la temporada en curso la jornada es la oficial (football-data.org). En las "
+                + "demás se calcula con los partidos que lleva cada equipo: un aplazado sale en la jornada en la que se jugó.");
         aviso.getStyleClass().add("texto-suave");
 
         raiz = new VBox(12, crearBarra(), crearFiltros(), tabla, aviso);
@@ -146,10 +146,14 @@ public final class VistaPartidos {
         return raiz;
     }
 
-    /** Recibe los partidos de una temporada, los reparte en jornadas y enseña la última. */
-    public void mostrar(List<PartidoVista> partidosTemporada) {
+    /**
+     * Recibe los partidos de una temporada, los reparte en jornadas y enseña la última.
+     *
+     * @param oficiales jornada oficial de cada partido ("local|visitante"), si se conoce
+     */
+    public void mostrar(List<PartidoVista> partidosTemporada, Map<String, Integer> oficiales) {
         todos = partidosTemporada;
-        jornadas = JornadasService.agrupar(partidosTemporada);
+        jornadas = JornadasService.agrupar(partidosTemporada, oficiales);
         jornadaDePartido.clear();
         List<Integer> numeros = new ArrayList<>();
         for (JornadasService.Jornada jornada : jornadas) {

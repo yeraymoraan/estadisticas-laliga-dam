@@ -11,7 +11,9 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Types;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Acceso a la base de datos para temporadas, equipos y partidos (capa repository).
@@ -74,6 +76,26 @@ public final class PartidosRepository {
                 rojas_visitante = COALESCE(VALUES(rojas_visitante), rojas_visitante),
                 faltas_local = COALESCE(VALUES(faltas_local), faltas_local),
                 faltas_visitante = COALESCE(VALUES(faltas_visitante), faltas_visitante)
+            """;
+
+    // Jornada oficial (de la API de football-data.org) de un partido identificado por temporada y equipos.
+    // UPDATE con JOIN: MySQL permite unir tablas en un UPDATE para buscar el partido por los nombres.
+    private static final String SQL_GUARDAR_JORNADA = """
+            UPDATE partidos p
+              JOIN temporadas t ON t.id = p.temporada_id
+              JOIN equipos el ON el.id = p.equipo_local_id
+              JOIN equipos ev ON ev.id = p.equipo_visitante_id
+               SET p.jornada = ?
+             WHERE t.inicio = ? AND el.nombre = ? AND ev.nombre = ?
+            """;
+
+    private static final String SQL_LISTAR_JORNADAS = """
+            SELECT el.nombre AS local, ev.nombre AS visitante, p.jornada
+              FROM partidos p
+              JOIN temporadas t ON t.id = p.temporada_id
+              JOIN equipos el ON el.id = p.equipo_local_id
+              JOIN equipos ev ON ev.id = p.equipo_visitante_id
+             WHERE t.inicio = ? AND p.jornada IS NOT NULL
             """;
 
     /** Texto que se guarda en la columna "fuente" para saber de dónde viene cada partido. */
@@ -160,6 +182,66 @@ public final class PartidosRepository {
                 conexion.setAutoCommit(true);
             }
         }
+    }
+
+    /**
+     * Guarda la jornada oficial de los partidos de una temporada (columna "jornada", que el CSV no rellena).
+     * Los partidos que todavía no están en MySQL (los que no se han jugado) simplemente no se actualizan;
+     * se rellenarán en una actualización posterior, cuando ya estén guardados.
+     *
+     * @param inicio   año de inicio de la temporada
+     * @param jornadas mapa "local|visitante" (nombres de Football-Data) → jornada oficial
+     * @return número de partidos de MySQL que tienen ahora su jornada
+     */
+    public int guardarJornadas(int inicio, Map<String, Integer> jornadas) throws SQLException {
+        try (Connection conexion = ConexionMySql.abrir();
+             PreparedStatement sentencia = conexion.prepareStatement(SQL_GUARDAR_JORNADA)) {
+            conexion.setAutoCommit(false);
+            try {
+                for (Map.Entry<String, Integer> entrada : jornadas.entrySet()) {
+                    // La clave es "local|visitante": split separa por la barra (\\| porque | es especial)
+                    String[] equipos = entrada.getKey().split("\\|");
+                    sentencia.setInt(1, entrada.getValue());
+                    sentencia.setInt(2, inicio);
+                    sentencia.setString(3, equipos[0]);
+                    sentencia.setString(4, equipos[1]);
+                    sentencia.addBatch();
+                }
+                // executeBatch devuelve, para cada UPDATE, cuántas filas encontró (0 si el partido no está)
+                int actualizados = 0;
+                for (int filas : sentencia.executeBatch()) {
+                    if (filas > 0) {
+                        actualizados++;
+                    }
+                }
+                conexion.commit();
+                return actualizados;
+            } catch (SQLException error) {
+                conexion.rollback();
+                throw error;
+            } finally {
+                conexion.setAutoCommit(true);
+            }
+        }
+    }
+
+    /**
+     * @param inicio año de inicio de la temporada
+     * @return mapa "local|visitante" → jornada oficial, solo de los partidos que la tienen guardada
+     */
+    public Map<String, Integer> listarJornadas(int inicio) throws SQLException {
+        Map<String, Integer> jornadas = new HashMap<>();
+        try (Connection conexion = ConexionMySql.abrir();
+             PreparedStatement sentencia = conexion.prepareStatement(SQL_LISTAR_JORNADAS)) {
+            sentencia.setInt(1, inicio);
+            try (ResultSet resultado = sentencia.executeQuery()) {
+                while (resultado.next()) {
+                    String clave = resultado.getString("local") + "|" + resultado.getString("visitante");
+                    jornadas.put(clave, resultado.getInt("jornada"));
+                }
+            }
+        }
+        return jornadas;
     }
 
     /** Ejemplo: 2025 → "2025/26". */

@@ -1,9 +1,11 @@
 package es.fraydiegotadeo.laliga.service;
 
+import es.fraydiegotadeo.laliga.importer.ClienteApiCalendario;
 import es.fraydiegotadeo.laliga.importer.ClienteFootballData;
 import es.fraydiegotadeo.laliga.importer.CsvPartidosParser;
 import es.fraydiegotadeo.laliga.model.PartidoHistorico;
 import es.fraydiegotadeo.laliga.model.PartidoVista;
+import es.fraydiegotadeo.laliga.repository.ConexionMySql;
 import es.fraydiegotadeo.laliga.repository.PartidosRepository;
 
 import java.io.IOException;
@@ -19,6 +21,8 @@ import java.util.List;
  * - La primera vez (o si falta alguna temporada) descarga todo el histórico desde 1993/94.
  * - Siempre vuelve a descargar la temporada en curso, para añadir los partidos nuevos.
  *   Como el repositorio no duplica partidos, reimportar solo añade o actualiza.
+ * - Si hay clave de football-data.org, guarda la jornada oficial de cada partido de la temporada en curso,
+ *   que el CSV no trae (así los partidos adelantados o aplazados salen en su jornada).
  *
  * Si no hay internet no se pierde nada: la aplicación sigue con lo que ya estaba guardado.
  */
@@ -43,6 +47,7 @@ public final class ActualizacionService {
     private final PartidosRepository repositorio;
     private final ClienteFootballData descargas;
     private final CsvPartidosParser parser = new CsvPartidosParser();
+    private final ClienteApiCalendario api = new ClienteApiCalendario();
 
     public ActualizacionService(PartidosRepository repositorio, ClienteFootballData descargas) {
         this.repositorio = repositorio;
@@ -111,7 +116,24 @@ public final class ActualizacionService {
                 avisos.add("Temporada " + inicio + ": " + error.getMessage());
             }
         }
+        guardarJornadasOficiales(enCurso, avisos);
         return new Resumen(actualizadas, ultimoPartido(enCurso), avisos);
+    }
+
+    /**
+     * Pide a la API la jornada oficial de cada partido de la temporada en curso y la guarda en MySQL.
+     * Sin clave no hace nada: la pantalla Partidos seguirá calculando la jornada contando partidos.
+     */
+    private void guardarJornadasOficiales(int enCurso, List<String> avisos) throws SQLException {
+        String clave = ConexionMySql.configuracion("LALIGA_API_KEY", "api.clave");
+        if (clave == null || clave.isBlank()) {
+            return;
+        }
+        try {
+            repositorio.guardarJornadas(enCurso, api.jornadasTemporada(clave.trim()));
+        } catch (IOException error) {
+            avisos.add("Jornadas oficiales no disponibles: " + error.getMessage());
+        }
     }
 
     /** Fecha del último partido guardado de una temporada, o null si no tiene ninguno. */

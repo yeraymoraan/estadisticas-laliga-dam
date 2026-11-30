@@ -72,7 +72,7 @@ public final class VistaPrediccion {
         int jugados = 0;
         int aciertos = 0;
         for (PrediccionService.PartidoPredicho partido : partidos) {
-            tarjetas.getChildren().add(crearTarjeta(partido));
+            tarjetas.getChildren().add(crearTarjeta(partido, jornada.numero()));
             if (partido.jugado()) {
                 jugados++;
             }
@@ -100,6 +100,11 @@ public final class VistaPrediccion {
             texto += " · sin conexión, calendario guardado";
         }
         if (jornada.desdeApi()) {
+            texto = "Jornada " + jornada.numero() + " · " + texto;
+            int otras = partidosDeOtrasJornadas(partidos, jornada.numero());
+            if (otras > 0) {
+                texto += " · incluye " + otras + " de otras jornadas (adelantados o aplazados)";
+            }
             texto += " · calendario de football-data.org (las fechas pueden cambiar)";
         }
         if (jornada.avisoApi() != null) {
@@ -122,10 +127,35 @@ public final class VistaPrediccion {
         return resumen;
     }
 
-    /** Tarjeta de un partido. Si ya se ha jugado, se añade el resultado real y si se acertó. */
-    private Node crearTarjeta(PrediccionService.PartidoPredicho partido) {
+    /** Cuántos partidos son de una jornada distinta de la que toca. */
+    private static int partidosDeOtrasJornadas(List<PrediccionService.PartidoPredicho> partidos, Integer numero) {
+        int otras = 0;
+        for (PrediccionService.PartidoPredicho partido : partidos) {
+            if (partido.jornada() != null && !partido.jornada().equals(numero)) {
+                otras++;
+            }
+        }
+        return otras;
+    }
+
+    /**
+     * Tarjeta de un partido. Si ya se ha jugado, se añade el resultado real y si se acertó.
+     *
+     * @param jornadaActual jornada que toca; si el partido es de otra se indica si va adelantado o aplazado
+     */
+    private Node crearTarjeta(PrediccionService.PartidoPredicho partido, Integer jornadaActual) {
         Prediccion prediccion = partido.prediccion();
-        Label fecha = new Label(textoFecha(prediccion.fecha()));
+        // Con el calendario de la API cada tarjeta lleva arriba su jornada: "Jornada 15 · Viernes 4/12"
+        String textoCabecera = textoFecha(prediccion.fecha());
+        if (partido.jornada() != null) {
+            textoCabecera = "Jornada " + partido.jornada() + " · " + textoCabecera;
+            if (jornadaActual != null && !partido.jornada().equals(jornadaActual)) {
+                // Operador ternario: si la jornada es mayor que la actual va adelantado; si no, aplazado
+                String tipo = partido.jornada() > jornadaActual ? "adelantado" : "aplazado";
+                textoCabecera += " · " + tipo;
+            }
+        }
+        Label fecha = new Label(textoCabecera);
         fecha.getStyleClass().add("tarjeta-fecha");
         Region huecoCabecera = new Region();
         HBox.setHgrow(huecoCabecera, Priority.ALWAYS);

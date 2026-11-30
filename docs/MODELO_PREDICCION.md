@@ -38,6 +38,8 @@ no tiene un dato (por ejemplo, córners antes de 2000), el resultado es **N/D**.
 - Calendario de la próxima jornada: `fixtures.csv` de football-data.co.uk (mismos nombres de equipo). Cuando todos
   sus partidos ya se han jugado y hay clave configurada, la jornada siguiente se pide a la API REST de
   football-data.org (`importer.ClienteApiCalendario`), que traduce sus nombres de equipo a los de los CSV.
+  Se muestra la jornada que toca y los partidos de otras jornadas (adelantados o aplazados) que se juegan antes
+  de que termine; cada predicción sigue usando solo los partidos anteriores a su fecha.
 
 ## Clases
 

@@ -368,7 +368,7 @@ public final class App extends Application {
         }
         try {
             List<PartidoVista> partidos = repositorio.listarPartidos(temporada);
-            vistaPartidos.mostrar(partidos);
+            vistaPartidos.mostrar(partidos, repositorio.listarJornadas(temporada));
             vistaEquipos.mostrar(partidos);
             vistaClasificacion.mostrar(servicioClasificacion.calcular(partidos));
         } catch (SQLException ex) {
