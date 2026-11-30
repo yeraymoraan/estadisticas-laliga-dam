@@ -69,6 +69,33 @@ jornada siguiente. Con una clave gratuita de [football-data.org](https://www.foo
 aplicación pide la próxima jornada a su API REST en cuanto la anterior se ha jugado entera. La clave se guarda en la
 variable de entorno `LALIGA_API_KEY` o en `laliga.properties` (`api.clave=`); nunca se escribe en el código.
 
+## Ejecutable para Windows
+
+Para usar la aplicación sin IntelliJ ni Maven hay un ejecutable que lleva Java dentro (no hace falta instalarlo).
+
+**Crearlo** (desde la carpeta del proyecto, con el JDK 21 instalado):
+
+```
+powershell -ExecutionPolicy Bypass -File empaquetar.ps1
+```
+
+El script compila, pasa las pruebas, reúne las librerías y llama a `jpackage` (viene con el JDK). Deja la carpeta
+`target\dist\LaLigaStats` y el archivo `target\dist\LaLigaStats.zip` (unos 65 MB) para entregar. Es una carpeta y
+no un instalador porque el instalador `.exe` de `jpackage` necesita además el programa WiX Toolset.
+
+**Usarlo en otro ordenador:**
+
+1. Descomprimir `LaLigaStats.zip` en una carpeta del usuario (por ejemplo el Escritorio), no en `Archivos de programa`,
+   porque la aplicación guarda sus descargas en una carpeta `data` a su lado.
+2. Hacer los pasos 1 y 2 de arriba en MySQL. El `schema.sql` viene dentro de la carpeta.
+3. Copiar `laliga.properties.example` como `laliga.properties` en la misma carpeta que `LaLigaStats.exe` y poner la
+   contraseña (y, si se quiere, la clave de football-data.org en `api.clave=`).
+4. Abrir `LaLigaStats.exe` con doble clic.
+
+La base de datos no la crea la aplicación sola a propósito: el usuario `laliga_app` solo tiene permisos para leer y
+escribir datos (`SELECT, INSERT, UPDATE, DELETE`), no para crear tablas. Así, si alguien consiguiera su contraseña, no
+podría borrar ni cambiar la estructura de la base de datos (principio de mínimo privilegio).
+
 ## Cómo funcionan las predicciones
 
 Para cada partido calculo los goles que se espera que marque cada equipo, según lo que marca y lo que encaja en casa
