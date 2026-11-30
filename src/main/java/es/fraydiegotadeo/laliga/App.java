@@ -8,6 +8,7 @@ import es.fraydiegotadeo.laliga.service.ClasificacionService;
 import es.fraydiegotadeo.laliga.service.PrediccionService;
 import es.fraydiegotadeo.laliga.service.SimulacionService;
 import es.fraydiegotadeo.laliga.ui.VistaClasificacion;
+import es.fraydiegotadeo.laliga.ui.VistaEquipos;
 import es.fraydiegotadeo.laliga.ui.VistaPartidos;
 import es.fraydiegotadeo.laliga.ui.VistaPrediccion;
 import es.fraydiegotadeo.laliga.ui.VistaSimulacion;
@@ -63,12 +64,14 @@ public final class App extends Application {
     private final VistaClasificacion vistaClasificacion = new VistaClasificacion();
     private final VistaPrediccion vistaPrediccion = new VistaPrediccion();
     private final VistaSimulacion vistaSimulacion = new VistaSimulacion();
+    private final VistaEquipos vistaEquipos = new VistaEquipos();
 
     // Menú lateral
     private final ToggleButton botonJornada = new ToggleButton("Próxima jornada");
     private final ToggleButton botonSimulacion = new ToggleButton("Simulación");
     private final ToggleButton botonClasificacion = new ToggleButton("Clasificación");
     private final ToggleButton botonPartidos = new ToggleButton("Partidos");
+    private final ToggleButton botonEquipos = new ToggleButton("Equipos");
     /** Es un campo para poder desactivarlo mientras descarga. */
     private final Button botonActualizar = new Button("Actualizar datos");
     private final Label estado = new Label("Cargando datos...");
@@ -126,10 +129,12 @@ public final class App extends Application {
         prepararBotonMenu(botonSimulacion, "nav-simulacion", grupo);
         prepararBotonMenu(botonClasificacion, "nav-clasificacion", grupo);
         prepararBotonMenu(botonPartidos, "nav-partidos", grupo);
+        prepararBotonMenu(botonEquipos, "nav-equipos", grupo);
         botonJornada.setOnAction(evento -> mostrarJornada());
         botonSimulacion.setOnAction(evento -> mostrarSimulacion());
         botonClasificacion.setOnAction(evento -> mostrarClasificacion());
         botonPartidos.setOnAction(evento -> mostrarPartidos());
+        botonEquipos.setOnAction(evento -> mostrarEquipos());
         // Si se pulsa otra vez el botón activo se desmarcaría; así se evita que no quede ninguno
         grupo.selectedToggleProperty().addListener((propiedad, anterior, nuevo) -> {
             if (nuevo == null) {
@@ -147,7 +152,7 @@ public final class App extends Application {
         estado.setWrapText(true);
 
         VBox menu = new VBox(titulo, subtitulo, botonJornada, botonSimulacion, botonClasificacion, botonPartidos,
-                hueco, botonActualizar, estado);
+                botonEquipos, hueco, botonActualizar, estado);
         menu.getStyleClass().add("menu");
         return menu;
     }
@@ -219,6 +224,10 @@ public final class App extends Application {
 
     private void mostrarPartidos() {
         cambiarPantalla("Partidos", "Resultados y estadísticas de cada partido", vistaPartidos.getRaiz(), true);
+    }
+
+    private void mostrarEquipos() {
+        cambiarPantalla("Equipos", "Balance y medias de un equipo en casa y fuera", vistaEquipos.getRaiz(), true);
     }
 
     /**
@@ -360,6 +369,7 @@ public final class App extends Application {
         try {
             List<PartidoVista> partidos = repositorio.listarPartidos(temporada);
             vistaPartidos.mostrar(partidos);
+            vistaEquipos.mostrar(partidos);
             vistaClasificacion.mostrar(servicioClasificacion.calcular(partidos));
         } catch (SQLException ex) {
             mostrarError("Error al consultar MySQL: " + ex.getMessage());
