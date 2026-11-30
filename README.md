@@ -17,8 +17,9 @@ La aplicación tiene un menú a la izquierda con cuatro pantallas:
   cada equipo y qué probabilidad tiene de quedar campeón, entrar en Champions o bajar a Segunda.
 - **Clasificación**: la tabla de la temporada que elijas, con colores para los puestos de Champions, Europa League,
   Conference League y descenso.
-- **Partidos**: todos los partidos de una temporada, separados por jornadas, con sus estadísticas. Si escribes un
-  equipo en el buscador te salen todos sus partidos.
+- **Partidos**: todos los partidos de una temporada, separados por jornadas, con sus estadísticas. Se pueden
+  filtrar por equipo, por campo (solo en casa o solo fuera) y por fechas (desde / hasta); "Quitar filtros"
+  vuelve a la vista por jornadas.
 
 Arriba se puede cambiar de temporada. Hay datos desde la 1993/94 hasta la actual.
 
