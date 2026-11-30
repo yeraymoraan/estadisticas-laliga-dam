@@ -10,12 +10,14 @@ import java.util.Map;
 /**
  * Reparte los partidos de una temporada en jornadas.
  *
- * Los CSV de Football-Data no dicen la jornada de cada partido, así que se calcula: se recorren
- * los partidos por fecha y se cuenta cuántos lleva jugados cada equipo. Un partido es de la
+ * Si se conoce la jornada oficial de un partido (la guarda ActualizacionService con la API de
+ * football-data.org) se usa esa. Si no, se calcula, porque los CSV de Football-Data no la dicen: se
+ * recorren los partidos por fecha y se cuenta cuántos lleva jugados cada equipo. Un partido es de la
  * jornada siguiente a la del equipo que más partidos lleva de los dos.
  * Ejemplo: si el local lleva 12 partidos y el visitante 12, el partido es de la jornada 13.
  *
- * LIMITACIÓN: un partido aplazado queda en la jornada en la que se jugó, no en la original.
+ * LIMITACIÓN del cálculo: un partido aplazado o adelantado queda en la jornada en la que se jugó.
+ * Con la jornada oficial no pasa (solo se guarda para la temporada en curso).
  */
 public final class JornadasService {
 
@@ -28,9 +30,18 @@ public final class JornadasService {
 
     /**
      * @param partidos partidos de una temporada ordenados por fecha (como los devuelve el repositorio)
-     * @return las jornadas, de la 1 a la última
+     * @return las jornadas calculadas contando partidos, de la 1 a la última
      */
     public static List<Jornada> agrupar(List<PartidoVista> partidos) {
+        return agrupar(partidos, Map.of());
+    }
+
+    /**
+     * @param partidos  partidos de una temporada ordenados por fecha
+     * @param oficiales mapa "local|visitante" → jornada oficial (puede estar vacío)
+     * @return las jornadas, de la 1 a la última
+     */
+    public static List<Jornada> agrupar(List<PartidoVista> partidos, Map<String, Integer> oficiales) {
         Map<String, Integer> jugadosPorEquipo = new HashMap<>();
         // Mapa número de jornada → partidos de esa jornada
         Map<Integer, List<PartidoVista>> porJornada = new HashMap<>();
@@ -39,7 +50,13 @@ public final class JornadasService {
         for (PartidoVista partido : partidos) {
             int jugadosLocal = jugadosPorEquipo.getOrDefault(partido.local(), 0);
             int jugadosVisitante = jugadosPorEquipo.getOrDefault(partido.visitante(), 0);
-            int numero = Math.max(jugadosLocal, jugadosVisitante) + 1;
+            Integer oficial = oficiales.get(partido.local() + "|" + partido.visitante());
+            int numero;
+            if (oficial != null) {
+                numero = oficial;
+            } else {
+                numero = Math.max(jugadosLocal, jugadosVisitante) + 1;
+            }
 
             List<PartidoVista> lista = porJornada.get(numero);
             if (lista == null) {
