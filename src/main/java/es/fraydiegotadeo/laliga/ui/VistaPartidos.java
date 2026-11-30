@@ -2,12 +2,14 @@ package es.fraydiegotadeo.laliga.ui;
 
 import es.fraydiegotadeo.laliga.model.NombresEquipos;
 import es.fraydiegotadeo.laliga.model.PartidoVista;
+import es.fraydiegotadeo.laliga.service.FiltroPartidos;
 import es.fraydiegotadeo.laliga.service.JornadasService;
 import javafx.collections.FXCollections;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
@@ -17,6 +19,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -24,7 +27,7 @@ import java.util.Map;
 
 /**
  * Pantalla "Partidos": los partidos de una temporada organizados por jornadas.
- * Si se escribe un equipo en el buscador se ven todos sus partidos de la temporada.
+ * Con algún filtro (equipo, casa/fuera o fechas) se ven todos los partidos de la temporada que lo cumplen.
  */
 public final class VistaPartidos {
 
@@ -33,6 +36,10 @@ public final class VistaPartidos {
     private final ComboBox<Integer> selectorJornada = new ComboBox<>();
     private final Button anterior = new Button("‹");
     private final Button siguiente = new Button("›");
+    private final ComboBox<FiltroPartidos.Campo> selectorCampo = new ComboBox<>();
+    private final DatePicker desde = new DatePicker();
+    private final DatePicker hasta = new DatePicker();
+    private final Button quitarFiltros = new Button("Quitar filtros");
     private final Label resumen = new Label();
     private final VBox raiz;
 
@@ -61,11 +68,11 @@ public final class VistaPartidos {
                 + "un partido aplazado aparece en la jornada en la que se jugó.");
         aviso.getStyleClass().add("texto-suave");
 
-        raiz = new VBox(12, crearBarra(), tabla, aviso);
+        raiz = new VBox(12, crearBarra(), crearFiltros(), tabla, aviso);
         VBox.setVgrow(tabla, Priority.ALWAYS);
     }
 
-    /** Barra de arriba: ‹ Jornada 13 › a la izquierda y el buscador a la derecha. */
+    /** Barra de arriba: ‹ Jornada 13 › y el número de partidos que se ven. */
     private HBox crearBarra() {
         // El selector guarda el número (13) pero enseña "Jornada 13"
         selectorJornada.setConverter(new StringConverter<>() {
@@ -88,18 +95,50 @@ public final class VistaPartidos {
         anterior.setOnAction(evento -> moverJornada(-1));
         siguiente.setOnAction(evento -> moverJornada(1));
 
+        resumen.getStyleClass().add("texto-suave");
+        HBox barra = new HBox(8, anterior, selectorJornada, siguiente, resumen);
+        barra.setAlignment(Pos.CENTER_LEFT);
+        return barra;
+    }
+
+    /** Segunda barra: equipo, casa o fuera, fechas y el botón para quitar los filtros. */
+    private HBox crearFiltros() {
         buscador.setPromptText("Buscar equipo...");
         buscador.getStyleClass().add("buscador");
-        buscador.setPrefWidth(280);
+        buscador.setPrefWidth(240);
         // Listener: cada vez que cambia el texto del buscador se vuelve a filtrar la tabla
         buscador.textProperty().addListener((propiedad, textoAnterior, textoNuevo) -> filtrar());
 
-        resumen.getStyleClass().add("texto-suave");
+        selectorCampo.getItems().setAll(FiltroPartidos.Campo.values());
+        selectorCampo.setValue(FiltroPartidos.Campo.TODOS);
+        selectorCampo.setOnAction(evento -> filtrar());
+
+        // Las fechas solo se eligen en el calendario (no editable) para que no se pueda escribir una fecha mal
+        for (DatePicker fecha : List.of(desde, hasta)) {
+            fecha.setEditable(false);
+            fecha.setPrefWidth(140);
+            fecha.setOnAction(evento -> filtrar());
+        }
+        desde.setPromptText("Desde");
+        hasta.setPromptText("Hasta");
+
+        quitarFiltros.getStyleClass().add("boton-flecha");
+        quitarFiltros.setOnAction(evento -> limpiarFiltros());
+
         Region hueco = new Region();
         HBox.setHgrow(hueco, Priority.ALWAYS);
-        HBox barra = new HBox(8, anterior, selectorJornada, siguiente, resumen, hueco, buscador);
-        barra.setAlignment(Pos.CENTER_LEFT);
-        return barra;
+        HBox filtros = new HBox(8, buscador, selectorCampo, desde, hasta, hueco, quitarFiltros);
+        filtros.setAlignment(Pos.CENTER_LEFT);
+        return filtros;
+    }
+
+    /** Deja todos los filtros vacíos y vuelve a la vista por jornadas. */
+    private void limpiarFiltros() {
+        buscador.clear();
+        selectorCampo.setValue(FiltroPartidos.Campo.TODOS);
+        desde.setValue(null);
+        hasta.setValue(null);
+        filtrar();
     }
 
     /** @return el contenedor de la pantalla, para ponerlo en la ventana */
@@ -136,37 +175,46 @@ public final class VistaPartidos {
     }
 
     /**
-     * Sin texto en el buscador se ven los partidos de la jornada elegida.
-     * Con texto se ven todos los partidos de la temporada de los equipos que coinciden.
+     * Sin filtros se ven los partidos de la jornada elegida.
+     * Con algún filtro se ven todos los partidos de la temporada que lo cumplen (lo calcula FiltroPartidos).
      */
     private void filtrar() {
-        String filtro = buscador.getText() == null ? "" : buscador.getText().trim().toLowerCase();
+        String equipo = buscador.getText() == null ? "" : buscador.getText().trim();
+        LocalDate fechaDesde = desde.getValue();
+        LocalDate fechaHasta = hasta.getValue();
+        boolean hayFiltros = !equipo.isEmpty() || fechaDesde != null || fechaHasta != null;
         List<PartidoVista> visibles = new ArrayList<>();
 
-        if (filtro.isEmpty()) {
+        if (!hayFiltros) {
             Integer numero = selectorJornada.getValue();
             for (JornadasService.Jornada jornada : jornadas) {
                 if (numero != null && jornada.numero() == numero) {
                     visibles.addAll(jornada.partidos());
                 }
             }
-            resumen.setText(visibles.size() + " partidos");
+            resumen.setText(contarPartidos(visibles.size()));
+        } else if (fechaDesde != null && fechaHasta != null && fechaDesde.isAfter(fechaHasta)) {
+            resumen.setText("La fecha \"desde\" es posterior a \"hasta\"");
         } else {
-            for (PartidoVista partido : todos) {
-                // Se busca en el nombre completo ("Atlético") y en el de Football-Data ("Ath Madrid")
-                String local = partido.local() + " " + NombresEquipos.completo(partido.local());
-                String visitante = partido.visitante() + " " + NombresEquipos.completo(partido.visitante());
-                if (local.toLowerCase().contains(filtro) || visitante.toLowerCase().contains(filtro)) {
-                    visibles.add(partido);
-                }
-            }
-            resumen.setText(visibles.size() + " partidos en toda la temporada");
+            visibles = FiltroPartidos.filtrar(todos, equipo, selectorCampo.getValue(), fechaDesde, fechaHasta);
+            resumen.setText(contarPartidos(visibles.size()) + " de la temporada con estos filtros");
         }
 
-        // Mientras se busca un equipo no tiene sentido cambiar de jornada
-        selectorJornada.setDisable(!filtro.isEmpty());
-        anterior.setDisable(!filtro.isEmpty());
-        siguiente.setDisable(!filtro.isEmpty());
+        // Casa o fuera solo tiene sentido si se ha escrito un equipo
+        selectorCampo.setDisable(equipo.isEmpty());
+        // Mientras se filtra no tiene sentido cambiar de jornada
+        selectorJornada.setDisable(hayFiltros);
+        anterior.setDisable(hayFiltros);
+        siguiente.setDisable(hayFiltros);
+        quitarFiltros.setDisable(!hayFiltros);
         tabla.setItems(FXCollections.observableArrayList(visibles));
+    }
+
+    /** "1 partido" o "N partidos", para no escribir "1 partidos". */
+    private static String contarPartidos(int numero) {
+        if (numero == 1) {
+            return "1 partido";
+        }
+        return numero + " partidos";
     }
 }
