@@ -105,8 +105,11 @@ necesitan base de datos. Se pasan con botón derecho sobre `src/test/java` → R
 ## Cosas que hay que saber
 
 - Football-Data publica los resultados con unos días de retraso, así que la aplicación siempre va un poco por detrás.
-- Los CSV no traen el número de jornada, así que lo calculo contando los partidos de cada equipo. Un partido aplazado
-  sale en la jornada en la que se jugó.
+- Los CSV no traen el número de jornada. Con la clave de football-data.org, la temporada en curso usa la jornada
+  oficial (los partidos adelantados o aplazados salen en su jornada). Sin clave, y en las temporadas anteriores, se
+  calcula contando los partidos de cada equipo, y un aplazado sale en la jornada en la que se jugó.
+- Próxima jornada enseña la jornada que toca (de viernes a lunes) y los partidos de otras jornadas que se juegan esa
+  semana, cada uno con su número de jornada y si va adelantado o aplazado.
 - En la clasificación, cuando dos equipos empatan a puntos se mira primero el enfrentamiento directo y después la
   diferencia de goles, como en LaLiga. No se aplica el juego limpio (fair play).
 - Sin clave de football-data.org, cuando se termina una jornada la pantalla Próxima jornada enseña sus resultados
