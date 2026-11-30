@@ -33,12 +33,55 @@ class ClienteApiCalendarioTest {
                 ]}
                 """;
 
-        List<PartidoPendiente> jornada = ClienteApiCalendario.leerJornada(json);
+        ClienteApiCalendario.ProximaJornada jornada = ClienteApiCalendario.leerJornada(json);
 
-        assertEquals(2, jornada.size());
+        assertEquals(15, jornada.numero());
+        assertEquals(2, jornada.partidos().size());
         // Ordenados por fecha: primero el del día 5
-        assertEquals(new PartidoPendiente(LocalDate.of(2026, 12, 5), "Ath Bilbao", "Real Madrid"), jornada.get(0));
-        assertEquals(new PartidoPendiente(LocalDate.of(2026, 12, 7), "Ath Madrid", "Betis"), jornada.get(1));
+        assertEquals(new PartidoPendiente(LocalDate.of(2026, 12, 5), "Ath Bilbao", "Real Madrid", 15),
+                jornada.partidos().get(0));
+        assertEquals(new PartidoPendiente(LocalDate.of(2026, 12, 7), "Ath Madrid", "Betis", 15),
+                jornada.partidos().get(1));
+    }
+
+    @Test
+    void incluyeLosPartidosDeOtrasJornadasQueSeJueganEsaSemana() throws Exception {
+        // Caso real de la semana del 30/11/2026: dos partidos de la jornada 23 adelantados al miércoles 2/12,
+        // la jornada 15 del viernes 4 al lunes 7 y el aplazado de la jornada 8 el miércoles 9.
+        // Se ponen 6 partidos de la 15 para que tenga más de la mitad pendientes.
+        StringBuilder json = new StringBuilder("{\"matches\": [");
+        json.append(partidoJson("2026-12-02T20:00:00Z", 23, "Real Sociedad de Fútbol", "Real Madrid CF")).append(",");
+        json.append(partidoJson("2026-12-02T20:00:00Z", 23, "FC Barcelona", "Club Atlético de Madrid")).append(",");
+        json.append(partidoJson("2026-12-04T20:00:00Z", 15, "Deportivo Alavés", "RCD Espanyol de Barcelona")).append(",");
+        json.append(partidoJson("2026-12-05T15:15:00Z", 15, "Villarreal CF", "Real Sociedad de Fútbol")).append(",");
+        json.append(partidoJson("2026-12-05T20:00:00Z", 15, "FC Barcelona", "RC Celta de Vigo")).append(",");
+        json.append(partidoJson("2026-12-06T17:30:00Z", 15, "Athletic Club", "Real Madrid CF")).append(",");
+        json.append(partidoJson("2026-12-06T20:00:00Z", 15, "Club Atlético de Madrid", "Real Betis Balompié")).append(",");
+        json.append(partidoJson("2026-12-07T20:00:00Z", 15, "Sevilla FC", "Málaga CF")).append(",");
+        json.append(partidoJson("2026-12-09T19:00:00Z", 8, "Rayo Vallecano de Madrid", "Athletic Club"));
+        json.append("]}");
+
+        ClienteApiCalendario.ProximaJornada jornada = ClienteApiCalendario.leerJornada(json.toString());
+
+        assertEquals(15, jornada.numero());
+        // Los 6 de la jornada 15 (con el del lunes) y los 2 adelantados del miércoles; el del día 9 no
+        assertEquals(8, jornada.partidos().size());
+        assertEquals(new PartidoPendiente(LocalDate.of(2026, 12, 2), "Sociedad", "Real Madrid", 23),
+                jornada.partidos().get(0));
+        assertEquals(new PartidoPendiente(LocalDate.of(2026, 12, 7), "Sevilla", "Malaga", 15),
+                jornada.partidos().get(7));
+    }
+
+    @Test
+    void leeLaJornadaOficialDeCadaPartidoDeLaTemporada() throws Exception {
+        String json = "{\"matches\": [" + partidoJson("2026-08-15T19:30:00Z", 1, "Deportivo Alavés", "Getafe CF")
+                + "," + partidoJson("2026-12-02T20:00:00Z", 23, "FC Barcelona", "Club Atlético de Madrid") + "]}";
+
+        Map<String, Integer> jornadas = ClienteApiCalendario.leerJornadasTemporada(json);
+
+        assertEquals(2, jornadas.size());
+        assertEquals(1, jornadas.get("Alaves|Getafe"));
+        assertEquals(23, jornadas.get("Barcelona|Ath Madrid"));
     }
 
     @Test
@@ -64,7 +107,13 @@ class ClienteApiCalendarioTest {
 
     @Test
     void sinPartidosPendientesDevuelveListaVacia() throws Exception {
-        assertTrue(ClienteApiCalendario.leerJornada("{\"matches\": []}").isEmpty());
+        assertTrue(ClienteApiCalendario.leerJornada("{\"matches\": []}").partidos().isEmpty());
+    }
+
+    /** Un partido en el formato de la API, para no repetir el JSON en cada prueba. */
+    private static String partidoJson(String fechaUtc, int jornada, String local, String visitante) {
+        return "{\"utcDate\": \"" + fechaUtc + "\", \"matchday\": " + jornada
+                + ", \"homeTeam\": {\"name\": \"" + local + "\"}, \"awayTeam\": {\"name\": \"" + visitante + "\"}}";
     }
 
     @Test

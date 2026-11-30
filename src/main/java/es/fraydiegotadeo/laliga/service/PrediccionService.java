@@ -40,8 +40,9 @@ public final class PrediccionService {
      * los partidos anteriores a su fecha, así que es justo compararla con lo que pasó.
      *
      * @param resultadoReal el partido ya jugado, o null si todavía no se ha jugado
+     * @param jornada       jornada oficial del partido, o null si el calendario no la da (CSV)
      */
-    public record PartidoPredicho(Prediccion prediccion, PartidoVista resultadoReal) {
+    public record PartidoPredicho(Prediccion prediccion, PartidoVista resultadoReal, Integer jornada) {
 
         public boolean jugado() {
             return resultadoReal != null;
@@ -57,14 +58,15 @@ public final class PrediccionService {
      * Resultado de predecir la jornada.
      *
      * @param partidos      un elemento por partido del calendario
+     * @param numero        jornada oficial que toca, o null si el calendario no la da (CSV)
      * @param sinConexion   true si no se pudo descargar y se usó el último calendario guardado
      * @param desdeApi      true si el calendario es el de la API de football-data.org
      * @param avisoApi      por qué no se pudo usar la API cuando hacía falta, o null si no hubo problema
      * @param fiabilidad    backtesting de la temporada anterior completa (null si no hay datos)
      * @param temporadaEvaluada año de inicio de la temporada usada en el backtesting
      */
-    public record Jornada(List<PartidoPredicho> partidos, boolean sinConexion, boolean desdeApi, String avisoApi,
-                          BacktestingService.Resultado fiabilidad, int temporadaEvaluada) {
+    public record Jornada(List<PartidoPredicho> partidos, Integer numero, boolean sinConexion, boolean desdeApi,
+                          String avisoApi, BacktestingService.Resultado fiabilidad, int temporadaEvaluada) {
     }
 
     private final PartidosRepository repositorio;
@@ -116,13 +118,15 @@ public final class PrediccionService {
         // Si la jornada del CSV ya se ha jugado entera, se intenta saber la siguiente con la API
         boolean desdeApi = false;
         String avisoApi = null;
+        Integer numero = null;
         if (todosJugados(pendientes, jugados)) {
             String clave = ConexionMySql.configuracion("LALIGA_API_KEY", "api.clave");
             if (clave != null && !clave.isBlank()) {
                 try {
-                    List<PartidoPendiente> siguiente = api.proximaJornada(clave.trim());
-                    if (!siguiente.isEmpty()) {
-                        pendientes = siguiente;
+                    ClienteApiCalendario.ProximaJornada siguiente = api.proximaJornada(clave.trim());
+                    if (!siguiente.partidos().isEmpty()) {
+                        pendientes = siguiente.partidos();
+                        numero = siguiente.numero();
                         desdeApi = true;
                     }
                 } catch (IOException error) {
@@ -137,10 +141,12 @@ public final class PrediccionService {
             // Un modelo por partido, entrenado solo con lo jugado antes de su fecha
             ModeloPoisson modelo = new ModeloPoisson(historial, partido.fecha());
             Prediccion prediccion = modelo.predecir(partido.fecha(), partido.local(), partido.visitante());
-            partidos.add(new PartidoPredicho(prediccion, jugados.get(partido.local() + "|" + partido.visitante())));
+            PartidoVista real = jugados.get(partido.local() + "|" + partido.visitante());
+            partidos.add(new PartidoPredicho(prediccion, real, partido.jornada()));
         }
 
-        return new Jornada(partidos, sinConexion, desdeApi, avisoApi, fiabilidad(actual - 1, anterior), actual - 1);
+        return new Jornada(partidos, numero, sinConexion, desdeApi, avisoApi,
+                fiabilidad(actual - 1, anterior), actual - 1);
     }
 
     /** @return true si todos los partidos del calendario ya tienen resultado (o no hay ninguno) */

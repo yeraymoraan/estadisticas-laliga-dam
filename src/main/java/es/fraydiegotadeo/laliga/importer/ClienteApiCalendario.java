@@ -35,12 +35,24 @@ import java.util.TreeMap;
  */
 public final class ClienteApiCalendario {
 
+    /** Todos los partidos de la temporada en curso de LaLiga (código PD, "Primera División"). */
+    private static final String URL_TEMPORADA = "https://api.football-data.org/v4/competitions/PD/matches";
+
     /**
-     * Partidos de LaLiga (código PD, "Primera División") que todavía no se han jugado.
+     * Solo los que todavía no se han jugado.
      * SCHEDULED = con jornada pero sin hora confirmada; TIMED = con hora confirmada.
      */
-    private static final String URL =
-            "https://api.football-data.org/v4/competitions/PD/matches?status=SCHEDULED,TIMED";
+    private static final String URL_PENDIENTES = URL_TEMPORADA + "?status=SCHEDULED,TIMED";
+
+    /**
+     * Próxima jornada.
+     *
+     * @param numero   jornada oficial que toca (la 15, por ejemplo)
+     * @param partidos sus partidos y los de otras jornadas que se juegan antes de que termine
+     *                 (adelantados o aplazados), ordenados por fecha
+     */
+    public record ProximaJornada(int numero, List<PartidoPendiente> partidos) {
+    }
 
     /** Con 20 equipos cada jornada tiene 10 partidos. */
     private static final int PARTIDOS_POR_JORNADA = 10;
@@ -88,11 +100,27 @@ public final class ClienteApiCalendario {
      * Pide a la API los partidos pendientes y devuelve los de la jornada más próxima.
      *
      * @param clave clave personal de football-data.org
-     * @return partidos de la próxima jornada, ordenados por fecha
+     * @return la próxima jornada
      * @throws IOException si no hay conexión, la clave no es válida o la respuesta no se entiende
      */
-    public List<PartidoPendiente> proximaJornada(String clave) throws IOException {
-        HttpRequest peticion = HttpRequest.newBuilder(URI.create(URL))
+    public ProximaJornada proximaJornada(String clave) throws IOException {
+        return leerJornada(pedir(URL_PENDIENTES, clave));
+    }
+
+    /**
+     * Pide a la API todos los partidos de la temporada en curso con su jornada oficial.
+     * Sirve para que la pantalla Partidos no tenga que adivinar la jornada (partidos adelantados o aplazados).
+     *
+     * @return mapa "local|visitante" (nombres de Football-Data) → jornada oficial
+     * @throws IOException si no hay conexión, la clave no es válida o la respuesta no se entiende
+     */
+    public Map<String, Integer> jornadasTemporada(String clave) throws IOException {
+        return leerJornadasTemporada(pedir(URL_TEMPORADA, clave));
+    }
+
+    /** Hace la petición GET con la clave y devuelve el texto JSON de la respuesta. */
+    private String pedir(String url, String clave) throws IOException {
+        HttpRequest peticion = HttpRequest.newBuilder(URI.create(url))
                 .header("X-Auth-Token", clave)
                 .timeout(Duration.ofSeconds(30))
                 .GET()
@@ -115,7 +143,7 @@ public final class ClienteApiCalendario {
         if (codigo != 200) {
             throw new IOException("football-data.org ha respondido con el código " + codigo);
         }
-        return leerJornada(respuesta.body());
+        return respuesta.body();
     }
 
     /**
@@ -123,16 +151,20 @@ public final class ClienteApiCalendario {
      * pendientes más de la mitad de sus partidos. No vale con "la jornada más baja" porque la API también
      * devuelve partidos aplazados sueltos: el 30/11/2026 la jornada más baja pendiente era la 8, con un
      * solo partido (Rayo - Athletic, aplazado al 9/12), y se habría enseñado como si fuera toda la jornada.
+     *
+     * Además se añaden los partidos de otras jornadas que se juegan antes de que termine la elegida: el
+     * miércoles 2/12/2026 se jugaban dos partidos de la jornada 23 (adelantados por la Supercopa) antes
+     * de la jornada 15, y si no se añadieran no saldrían en la pantalla.
      * Es static y no hace ninguna petición para poder probarlo con un JSON de ejemplo.
      *
      * Forma de la respuesta (solo los campos que se usan):
      * {"matches": [{"utcDate": "2026-12-06T15:15:00Z", "matchday": 15,
      *               "homeTeam": {"name": "Getafe CF"}, "awayTeam": {"name": "Valencia CF"}}, ...]}
      *
-     * @return partidos de esa jornada ordenados por fecha (lista vacía si no queda ninguno)
+     * @return la jornada elegida con sus partidos (sin partidos si no queda ninguno)
      * @throws IOException si el JSON no tiene la forma esperada o aparece un equipo sin traducir
      */
-    static List<PartidoPendiente> leerJornada(String json) throws IOException {
+    static ProximaJornada leerJornada(String json) throws IOException {
         try {
             JSONArray partidos = new JSONObject(json).getJSONArray("matches");
 
@@ -146,21 +178,56 @@ public final class ClienteApiCalendario {
             }
             int jornada = elegirJornada(pendientesPorJornada);
 
-            // 2.ª pasada: los partidos de esa jornada
+            // 2.ª pasada: el último día de esa jornada
+            LocalDate ultimoDia = null;
+            for (int i = 0; i < partidos.length(); i++) {
+                JSONObject partido = partidos.getJSONObject(i);
+                LocalDate dia = diaEnEspana(partido.getString("utcDate"));
+                if (partido.getInt("matchday") == jornada && (ultimoDia == null || dia.isAfter(ultimoDia))) {
+                    ultimoDia = dia;
+                }
+            }
+
+            // 3.ª pasada: los partidos de la jornada y los de otras jornadas que se juegan hasta ese día
             List<PartidoPendiente> resultado = new ArrayList<>();
             for (int i = 0; i < partidos.length(); i++) {
                 JSONObject partido = partidos.getJSONObject(i);
-                if (partido.getInt("matchday") == jornada) {
-                    resultado.add(new PartidoPendiente(
-                            diaEnEspana(partido.getString("utcDate")),
+                int numero = partido.getInt("matchday");
+                LocalDate dia = diaEnEspana(partido.getString("utcDate"));
+                if (numero == jornada || !dia.isAfter(ultimoDia)) {
+                    resultado.add(new PartidoPendiente(dia,
                             nombreFootballData(partido.getJSONObject("homeTeam").getString("name")),
-                            nombreFootballData(partido.getJSONObject("awayTeam").getString("name"))));
+                            nombreFootballData(partido.getJSONObject("awayTeam").getString("name")),
+                            numero));
                 }
             }
             resultado.sort(Comparator.comparing(PartidoPendiente::fecha));
-            return resultado;
+            return new ProximaJornada(jornada, resultado);
         } catch (JSONException | DateTimeParseException error) {
             // org.json lanza JSONException si falta un campo o no es del tipo esperado
+            throw new IOException("Respuesta de football-data.org inesperada: " + error.getMessage(), error);
+        }
+    }
+
+    /**
+     * Lee la respuesta con todos los partidos de la temporada (jugados y por jugar).
+     *
+     * @return mapa "local|visitante" → jornada oficial. Cada pareja juega una sola vez en cada campo,
+     *         así que "local|visitante" identifica el partido igual que la clave única de MySQL.
+     * @throws IOException si el JSON no tiene la forma esperada o aparece un equipo sin traducir
+     */
+    static Map<String, Integer> leerJornadasTemporada(String json) throws IOException {
+        try {
+            JSONArray partidos = new JSONObject(json).getJSONArray("matches");
+            Map<String, Integer> jornadas = new HashMap<>();
+            for (int i = 0; i < partidos.length(); i++) {
+                JSONObject partido = partidos.getJSONObject(i);
+                String local = nombreFootballData(partido.getJSONObject("homeTeam").getString("name"));
+                String visitante = nombreFootballData(partido.getJSONObject("awayTeam").getString("name"));
+                jornadas.put(local + "|" + visitante, partido.getInt("matchday"));
+            }
+            return jornadas;
+        } catch (JSONException error) {
             throw new IOException("Respuesta de football-data.org inesperada: " + error.getMessage(), error);
         }
     }
