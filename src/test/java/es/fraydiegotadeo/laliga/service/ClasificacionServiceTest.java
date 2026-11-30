@@ -28,6 +28,41 @@ class ClasificacionServiceTest {
     }
 
     @Test
+    void desempataPorEnfrentamientosDirectos() {
+        // A y B acaban con 4 puntos. B tiene mejor diferencia de goles en total (+4 frente a +1),
+        // pero A le ganó 1-0 y empataron 0-0: en los partidos entre ellos A suma 4 puntos y B solo 1.
+        LocalDate dia = LocalDate.of(2025, 8, 16);
+        List<PartidoVista> partidos = List.of(
+                partido(dia, "A", "B", 1, 0),
+                partido(dia.plusDays(7), "B", "A", 0, 0),
+                partido(dia.plusDays(14), "B", "C", 5, 0));
+
+        List<ClasificacionService.Fila> tabla = new ClasificacionService().calcular(partidos);
+
+        assertEquals(4, tabla.get(0).puntos());
+        assertEquals(4, tabla.get(1).puntos());
+        assertEquals("A", tabla.get(0).equipo());
+        assertEquals("B", tabla.get(1).equipo());
+    }
+
+    @Test
+    void sinIdaYVueltaDesempataPorDiferenciaDeGoles() {
+        // Igual que el anterior pero sin el B-A: falta un partido entre ellos, así que los
+        // enfrentamientos directos aún no cuentan y gana B por diferencia de goles (+4 frente a +1)
+        LocalDate dia = LocalDate.of(2025, 8, 16);
+        List<PartidoVista> partidos = List.of(
+                partido(dia, "A", "B", 1, 0),
+                partido(dia.plusDays(14), "B", "C", 5, 0));
+
+        List<ClasificacionService.Fila> tabla = new ClasificacionService().calcular(partidos);
+
+        assertEquals(3, tabla.get(0).puntos());
+        assertEquals(3, tabla.get(1).puntos());
+        assertEquals("B", tabla.get(0).equipo());
+        assertEquals("A", tabla.get(1).equipo());
+    }
+
+    @Test
     void zonasDeLaClasificacion() {
         assertEquals(ClasificacionService.Zona.CHAMPIONS, ClasificacionService.zona(4, 20));
         assertEquals(ClasificacionService.Zona.EUROPA_LEAGUE, ClasificacionService.zona(5, 20));
