@@ -3,6 +3,7 @@ package es.fraydiegotadeo.laliga.ui;
 import es.fraydiegotadeo.laliga.model.FichaClub;
 import es.fraydiegotadeo.laliga.model.NombresEquipos;
 import es.fraydiegotadeo.laliga.model.PartidoVista;
+import es.fraydiegotadeo.laliga.service.ClubesService;
 import es.fraydiegotadeo.laliga.service.EstadisticasEquipoService;
 import javafx.collections.FXCollections;
 import javafx.geometry.Pos;
@@ -61,6 +62,7 @@ public final class VistaEquipos {
     private final Label balance = new Label();
     private final Label detalle = new Label();
     private final HBox racha = new HBox(6);
+    private final VBox cajaRacha = new VBox(8);
     private final NumberAxis ejePartidos = new NumberAxis();
     private final NumberAxis ejePuntos = new NumberAxis();
     private final LineChart<Number, Number> grafico = new LineChart<>(ejePartidos, ejePuntos);
@@ -81,7 +83,7 @@ public final class VistaEquipos {
 
         Label aviso = new Label("Medias por partido: «a favor - en contra». Por ejemplo, en Goles «1,50 - 0,80» son "
                 + "1,5 goles marcados y 0,8 recibidos por partido. N.º es el número de partidos con ese dato: si la "
-                + "fuente no lo tiene, el partido no cuenta (N/D no es 0). Escudos y datos del club: football-data.org.");
+                + "fuente no lo tiene, el partido no cuenta (N/D no es 0). Escudos y datos del club: football-data.org; escudos de los equipos que bajaron antes de 2023: TheSportsDB.");
         aviso.getStyleClass().add("texto-suave");
         aviso.setWrapText(true);
 
@@ -145,7 +147,7 @@ public final class VistaEquipos {
         Tablas.agregarColumnaCentrada(tablaMedias, "TOTAL", fila -> fila.total().texto(), 115)
                 .getStyleClass().add("celda-negrita");
         Tablas.agregarColumnaCentrada(tablaMedias, "N.º", fila -> String.valueOf(fila.total().partidos()), 55);
-        tablaMedias.setPlaceholder(new Label("Cargando equipos..."));
+        tablaMedias.setPlaceholder(new Label("Sin partidos en esta temporada"));
         tablaMedias.setPrefHeight(320);
         Tablas.ajustarAlAncho(tablaMedias);
     }
@@ -172,7 +174,7 @@ public final class VistaEquipos {
         });
         Tablas.agregarColumnaCentrada(tablaPartidos, "CÓRNERS", this::corners, 90);
         Tablas.agregarColumnaCentrada(tablaPartidos, "AMARILLAS", this::amarillas, 90);
-        tablaPartidos.setPlaceholder(new Label("Sin partidos"));
+        tablaPartidos.setPlaceholder(new Label("Sin partidos en esta temporada"));
         tablaPartidos.setPrefHeight(420);
         Tablas.ajustarAlAncho(tablaPartidos);
     }
@@ -197,7 +199,7 @@ public final class VistaEquipos {
         Label tituloRacha = new Label("ÚLTIMOS PARTIDOS");
         tituloRacha.getStyleClass().add("resumen-titulo");
         racha.setAlignment(Pos.CENTER_LEFT);
-        VBox cajaRacha = new VBox(8, tituloRacha, racha);
+        cajaRacha.getChildren().addAll(tituloRacha, racha);
 
         Region hueco = new Region();
         HBox.setHgrow(hueco, Priority.ALWAYS);
@@ -226,16 +228,28 @@ public final class VistaEquipos {
         mostrarEquipo();
     }
 
-    /** Recibe los partidos de la temporada. Si el equipo elegido sigue en ella, se mantiene. */
+    /**
+     * Recibe los partidos de la temporada. El equipo elegido se mantiene aunque esa temporada no jugara
+     * en Primera: antes se cambiaba solo al primero de la lista y parecía que la pantalla se había
+     * equivocado de equipo (INC-13). Solo la primera vez, sin equipo elegido, se pone el primero.
+     */
     public void mostrar(List<PartidoVista> partidosTemporada) {
         partidos = partidosTemporada;
         String elegido = selectorEquipo.getValue();
         List<String> equipos = EstadisticasEquipoService.equipos(partidosTemporada);
-        selectorEquipo.getItems().setAll(equipos);
-        if (elegido != null && equipos.contains(elegido)) {
+        // Un ComboBox con celdas propias se queda en blanco si el valor no está en su lista,
+        // así que el equipo elegido se añade al final aunque esa temporada no jugara
+        List<String> lista = new ArrayList<>(equipos);
+        if (elegido != null && !lista.contains(elegido)) {
+            lista.add(elegido);
+        }
+        // Se pone una lista nueva en vez de cambiar la de antes (getItems().setAll): con setAll, si el
+        // equipo se había elegido en la lista desplegable, JavaFX dejaba el selector en blanco
+        selectorEquipo.setItems(FXCollections.observableArrayList(lista));
+        if (elegido != null) {
             selectorEquipo.setValue(elegido);
-        } else if (!equipos.isEmpty()) {
-            selectorEquipo.setValue(equipos.get(0));
+        } else if (!lista.isEmpty()) {
+            selectorEquipo.setValue(lista.get(0));
         }
         mostrarEquipo();
     }
@@ -250,20 +264,30 @@ public final class VistaEquipos {
 
         escudo.getChildren().setAll(Escudos.icono(equipo, 72));
         nombre.setText(NombresEquipos.completo(equipo));
-        datosClub.setText(textoClub(fichas.get(equipo)));
+        datosClub.setText(textoClub(equipo, fichas.get(equipo)));
 
         EstadisticasEquipoService.Resumen resumen = EstadisticasEquipoService.resumen(partidos, equipo);
-        balance.setText(resumen.puntos() + " puntos");
-        detalle.setText(resumen.jugados() + " jugados (" + resumen.enCasa() + " en casa y " + resumen.fuera()
-                + " fuera)\n" + resumen.victorias() + " victorias, " + resumen.empates() + " empates y "
-                + resumen.derrotas() + " derrotas");
         racha.getChildren().clear();
-        for (String signo : resumen.racha()) {
-            racha.getChildren().add(chipResultado(signo));
+        // Sin partidos no hay "últimos partidos": se oculta la caja (managed false = no ocupa sitio)
+        cajaRacha.setVisible(resumen.jugados() > 0);
+        cajaRacha.setManaged(resumen.jugados() > 0);
+        if (resumen.jugados() == 0) {
+            // El equipo no estaba en Primera esa temporada: se dice claramente en vez de enseñar "0 puntos"
+            balance.setText("No jugó en Primera");
+            detalle.setText("No tiene partidos en esta temporada.\nElige otro equipo de la lista o cambia de temporada.");
+            tablaMedias.getItems().clear();
+        } else {
+            balance.setText(resumen.puntos() + " puntos");
+            detalle.setText(resumen.jugados() + " jugados (" + resumen.enCasa() + " en casa y " + resumen.fuera()
+                    + " fuera)\n" + resumen.victorias() + " victorias, " + resumen.empates() + " empates y "
+                    + resumen.derrotas() + " derrotas");
+            for (String signo : resumen.racha()) {
+                racha.getChildren().add(chipResultado(signo));
+            }
+            tablaMedias.setItems(FXCollections.observableArrayList(EstadisticasEquipoService.medias(partidos, equipo)));
         }
 
         mostrarGrafico(EstadisticasEquipoService.evolucionPuntos(partidos, equipo));
-        tablaMedias.setItems(FXCollections.observableArrayList(EstadisticasEquipoService.medias(partidos, equipo)));
         tablaPartidos.setItems(FXCollections.observableArrayList(EstadisticasEquipoService.partidosDe(partidos, equipo)));
     }
 
@@ -297,11 +321,15 @@ public final class VistaEquipos {
 
     /**
      * "Fundado en 1903 · Estadio Wanda Metropolitano · Colores: rojo, blanco y azul".
-     * Los equipos que no están en la temporada actual no tienen ficha en la API.
+     * Los equipos que bajaron antes de 2023 no tienen ficha en football-data.org; solo su escudo (TheSportsDB).
      */
-    private static String textoClub(FichaClub ficha) {
+    static String textoClub(String equipo, FichaClub ficha) {
         if (ficha == null) {
-            return "Sin datos del club (football-data.org solo los da de los equipos de la temporada actual)";
+            String texto = "Sin datos del club (football-data.org solo los da de los equipos de las últimas temporadas)";
+            if (ClubesService.escudoDeHeredero(equipo)) {
+                texto += "\nEl club desapareció: el escudo es el del club que se fundó después en su ciudad";
+            }
+            return texto;
         }
         List<String> partes = new ArrayList<>();
         if (ficha.fundado() != null) {

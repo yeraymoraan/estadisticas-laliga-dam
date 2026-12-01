@@ -3,6 +3,8 @@ package es.fraydiegotadeo.laliga.ui;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Textos de la ficha de equipo que no necesitan abrir la ventana. */
 class FichaEquipoTest {
@@ -14,6 +16,16 @@ class FichaEquipoTest {
         assertEquals("AL", Escudos.iniciales("Albacete"));
         // "de" se salta porque es corta y en minúscula
         assertEquals("DL", Escudos.iniciales("Deportivo de La Coruña"));
+    }
+
+    @Test
+    void sinFichaDelClubLoExplicaYAvisaSiElEscudoEsDelHeredero() {
+        String zaragoza = VistaEquipos.textoClub("Zaragoza", null);
+        String logrones = VistaEquipos.textoClub("Logrones", null);
+
+        assertTrue(zaragoza.startsWith("Sin datos del club"));
+        assertFalse(zaragoza.contains("desapareció"));
+        assertTrue(logrones.contains("desapareció"));
     }
 
     @Test

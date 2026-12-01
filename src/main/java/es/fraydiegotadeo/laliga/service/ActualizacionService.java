@@ -127,7 +127,8 @@ public final class ActualizacionService {
      * Con la clave de football-data.org: guarda en MySQL la jornada oficial de cada partido de la temporada
      * en curso y descarga los escudos y datos de los clubes. Sin clave no hace nada: la pantalla Partidos
      * calcula la jornada contando partidos y los equipos salen con sus iniciales en vez del escudo.
-     * Son 2 peticiones; el plan gratuito permite 10 por minuto.
+     * Son 2 peticiones (5 la primera vez, con los equipos de las temporadas pasadas); el plan gratuito
+     * permite 10 por minuto.
      */
     private void actualizarDesdeApi(int enCurso, List<String> avisos) throws SQLException {
         String clave = ConexionMySql.configuracion("LALIGA_API_KEY", "api.clave");
@@ -140,7 +141,7 @@ public final class ActualizacionService {
             avisos.add("Jornadas oficiales no disponibles: " + error.getMessage());
         }
         try {
-            clubes.actualizar(clave.trim());
+            clubes.actualizar(clave.trim(), enCurso);
         } catch (IOException error) {
             avisos.add("Escudos no disponibles: " + error.getMessage());
         }

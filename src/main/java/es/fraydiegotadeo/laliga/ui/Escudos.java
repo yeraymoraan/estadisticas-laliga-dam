@@ -18,8 +18,8 @@ import java.util.Map;
 /**
  * Escudo de un equipo para ponerlo al lado de su nombre en cualquier pantalla.
  *
- * Si el escudo está descargado (data/escudos, ver ClubesService) se enseña la imagen; si no (equipos que
- * ya no están en LaLiga, o sin clave de la API), un círculo con las iniciales, para que no quede un hueco.
+ * Si el escudo está descargado (data/escudos, ver ClubesService) se enseña la imagen; si no (sin clave de la
+ * API, sin internet o si falló la descarga), un círculo con las iniciales, para que no quede un hueco.
  */
 public final class Escudos {
 

@@ -7,6 +7,8 @@
 - No publicar una copia completa de los archivos originales sin verificar permisos.
 - Nunca inventar una estadística ausente: almacenarla como NULL.
 - Para jornadas futuras se analizará una API REST legítima. El importador de esta fase se destina **solo a partidos terminados**.
+- football-data.org (API REST v4, plan gratuito con clave personal): calendario y jornada oficial de la temporada en curso, y escudos y datos de los clubes desde la 2023/24 (las temporadas anteriores dan 403 en el plan gratuito).
+- TheSportsDB (https://www.thesportsdb.com, clave pública de prueba): solo los escudos de los 19 equipos que bajaron antes de 2023. Las direcciones de las imágenes se buscaron una vez con su API y están en `ClubesService`.
 
 ## Casos de prueba previstos
 
