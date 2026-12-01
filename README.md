@@ -72,7 +72,7 @@ En vez del archivo `laliga.properties` también se pueden usar las variables de 
 
 **Opcional: calendario de football-data.org.** El calendario de football-data.co.uk tarda unos días en publicar la
 jornada siguiente. Con una clave gratuita de [football-data.org](https://www.football-data.org/client/register) la
-aplicación pide la próxima jornada a su API REST en cuanto la anterior se ha jugado entera. La clave se guarda en la
+aplicación pide la próxima jornada a su API REST en cuanto la anterior se ha jugado (aunque queden partidos sueltos adelantados o aplazados). La clave se guarda en la
 variable de entorno `LALIGA_API_KEY` o en `laliga.properties` (`api.clave=`); nunca se escribe en el código.
 
 ## Ejecutable para Windows
