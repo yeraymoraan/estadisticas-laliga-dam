@@ -115,11 +115,11 @@ public final class PrediccionService {
             jugados.put(partido.local() + "|" + partido.visitante(), partido);
         }
 
-        // Si la jornada del CSV ya se ha jugado entera, se intenta saber la siguiente con la API
+        // Si la jornada del CSV ya se ha jugado, se intenta saber la siguiente con la API
         boolean desdeApi = false;
         String avisoApi = null;
         Integer numero = null;
-        if (todosJugados(pendientes, jugados)) {
+        if (jornadaTerminada(pendientes, jugados)) {
             String clave = ConexionMySql.configuracion("LALIGA_API_KEY", "api.clave");
             if (clave != null && !clave.isBlank()) {
                 try {
@@ -149,14 +149,30 @@ public final class PrediccionService {
                 fiabilidad(actual - 1, anterior), actual - 1);
     }
 
-    /** @return true si todos los partidos del calendario ya tienen resultado (o no hay ninguno) */
-    static boolean todosJugados(List<PartidoPendiente> calendario, Map<String, PartidoVista> jugados) {
+    /**
+     * Decide si la jornada del CSV ya se ha jugado y hay que pedir la siguiente a la API.
+     *
+     * No basta con mirar si están todos jugados: el 1/12/2026 el CSV traía los 10 partidos de la
+     * jornada 14, ya jugados, y dos de la jornada 23 adelantados al 2/12. Como esos dos no tenían
+     * resultado, nunca se pedía la jornada 15 (INC-14). Por eso se cuenta: si hay más partidos jugados
+     * que pendientes, lo que queda son partidos sueltos de otras jornadas. La API ya los incluye junto
+     * a la jornada siguiente si se juegan antes de que termine.
+     *
+     * @param calendario partidos del CSV
+     * @param jugados    partidos de la temporada con resultado, por "local|visitante"
+     * @return true si no hay ningún partido pendiente o si hay más jugados que pendientes
+     */
+    static boolean jornadaTerminada(List<PartidoPendiente> calendario, Map<String, PartidoVista> jugados) {
+        int conResultado = 0;
+        int sinResultado = 0;
         for (PartidoPendiente partido : calendario) {
-            if (!jugados.containsKey(partido.local() + "|" + partido.visitante())) {
-                return false;
+            if (jugados.containsKey(partido.local() + "|" + partido.visitante())) {
+                conResultado++;
+            } else {
+                sinResultado++;
             }
         }
-        return true;
+        return sinResultado == 0 || conResultado > sinResultado;
     }
 
     /** Backtesting de una temporada ya terminada, usando también la anterior a ella. */

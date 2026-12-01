@@ -12,6 +12,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.DateTimeException;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -28,7 +29,7 @@ public final class CsvCalendarioParser {
      * Lee el calendario desde un archivo del disco.
      *
      * @param archivo ruta de fixtures.csv
-     * @return partidos de LaLiga pendientes de jugar
+     * @return partidos de LaLiga pendientes de jugar, ordenados por fecha
      * @throws IOException si no se puede leer o falta alguna columna
      */
     public List<PartidoPendiente> leer(Path archivo) throws IOException {
@@ -65,6 +66,10 @@ public final class CsvCalendarioParser {
                 }
             }
         }
+        // El archivo no siempre viene ordenado por fecha: el 1/12/2026 traía primero los dos partidos
+        // adelantados del 2/12 y después los de la jornada anterior (INC-14). La pantalla usa el primero
+        // y el último para el rango de fechas, así que se ordenan aquí.
+        partidos.sort(Comparator.comparing(PartidoPendiente::fecha));
         return partidos;
     }
 }
