@@ -46,7 +46,7 @@ public final class ClienteApiCalendario {
      */
     private static final String URL_PENDIENTES = URL_TEMPORADA + "?status=SCHEDULED,TIMED";
 
-    /** Equipos de la temporada en curso con su escudo y sus datos. */
+    /** Equipos de la temporada en curso con su escudo y sus datos. Con "?season=2024" da los de otra temporada. */
     private static final String URL_EQUIPOS = "https://api.football-data.org/v4/competitions/PD/teams";
 
     /**
@@ -71,6 +71,7 @@ public final class ClienteApiCalendario {
     static {
         NOMBRES.put("Athletic Club", "Ath Bilbao");
         NOMBRES.put("CA Osasuna", "Osasuna");
+        NOMBRES.put("Cádiz CF", "Cadiz");
         NOMBRES.put("CD Leganés", "Leganes");
         NOMBRES.put("Club Atlético de Madrid", "Ath Madrid");
         NOMBRES.put("Deportivo Alavés", "Alaves");
@@ -78,6 +79,7 @@ public final class ClienteApiCalendario {
         NOMBRES.put("FC Barcelona", "Barcelona");
         NOMBRES.put("Getafe CF", "Getafe");
         NOMBRES.put("Girona FC", "Girona");
+        NOMBRES.put("Granada CF", "Granada");
         NOMBRES.put("Levante UD", "Levante");
         NOMBRES.put("Málaga CF", "Malaga");
         NOMBRES.put("RC Celta de Vigo", "Celta");
@@ -92,6 +94,7 @@ public final class ClienteApiCalendario {
         NOMBRES.put("Real Sociedad de Fútbol", "Sociedad");
         NOMBRES.put("Real Valladolid CF", "Valladolid");
         NOMBRES.put("Sevilla FC", "Sevilla");
+        NOMBRES.put("UD Almería", "Almeria");
         NOMBRES.put("UD Las Palmas", "Las Palmas");
         NOMBRES.put("Valencia CF", "Valencia");
         NOMBRES.put("Villarreal CF", "Villarreal");
@@ -130,6 +133,17 @@ public final class ClienteApiCalendario {
      */
     public String clubesJson(String clave) throws IOException {
         return pedir(URL_EQUIPOS, clave);
+    }
+
+    /**
+     * Igual que clubesJson, pero de una temporada pasada. Así se consiguen los escudos de los equipos que
+     * ya han bajado. El plan gratuito solo deja pedir las últimas temporadas (en 2026, desde la 2023/24);
+     * con una más antigua la API responde 403 y se lanza IOException.
+     *
+     * @param temporada año de inicio (2024 = temporada 2024/25)
+     */
+    public String clubesJson(String clave, int temporada) throws IOException {
+        return pedir(URL_EQUIPOS + "?season=" + temporada, clave);
     }
 
     /**

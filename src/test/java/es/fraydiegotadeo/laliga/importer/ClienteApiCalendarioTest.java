@@ -134,6 +134,24 @@ class ClienteApiCalendarioTest {
         assertNull(clubes.get(1).colores());
     }
 
+    @Test
+    void traduceLosEquiposDeTemporadasPasadas() throws Exception {
+        // Equipos de la 2023/24 que ya no están en Primera: antes no estaban traducidos y la temporada no se leía
+        String json = """
+                {"teams": [
+                  {"name": "Cádiz CF", "crest": "https://crests.football-data.org/264.png"},
+                  {"name": "UD Almería", "crest": "https://crests.football-data.org/267.png"},
+                  {"name": "Granada CF", "crest": "https://crests.football-data.org/83.png"}
+                ]}
+                """;
+
+        List<FichaClub> clubes = ClienteApiCalendario.leerClubes(json);
+
+        assertEquals("Cadiz", clubes.get(0).equipo());
+        assertEquals("Almeria", clubes.get(1).equipo());
+        assertEquals("Granada", clubes.get(2).equipo());
+    }
+
     /** Un partido en el formato de la API, para no repetir el JSON en cada prueba. */
     private static String partidoJson(String fechaUtc, int jornada, String local, String visitante) {
         return "{\"utcDate\": \"" + fechaUtc + "\", \"matchday\": " + jornada
