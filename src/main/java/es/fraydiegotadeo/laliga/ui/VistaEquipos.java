@@ -320,8 +320,10 @@ public final class VistaEquipos {
     }
 
     /**
-     * "Fundado en 1903 · Estadio Wanda Metropolitano · Colores: rojo, blanco y azul".
+     * "Fundado en 1903 · Estadio actual: Estadio Wanda Metropolitano · Colores: rojo, blanco y azul".
      * Los equipos que bajaron antes de 2023 no tienen ficha en football-data.org; solo su escudo (TheSportsDB).
+     * El estadio es el de ahora aunque se mire una temporada antigua (el Atlético jugaba en el Calderón
+     * en 1995/96), por eso se dice "actual" (INC-16).
      */
     static String textoClub(String equipo, FichaClub ficha) {
         if (ficha == null) {
@@ -336,7 +338,7 @@ public final class VistaEquipos {
             partes.add("Fundado en " + ficha.fundado());
         }
         if (ficha.estadio() != null) {
-            partes.add("Estadio: " + ficha.estadio());
+            partes.add("Estadio actual: " + ficha.estadio());
         }
         if (ficha.colores() != null) {
             partes.add("Colores: " + traducirColores(ficha.colores()));

@@ -25,8 +25,11 @@ public final class VistaSimulacion {
     private final VBox raiz;
 
     public VistaSimulacion() {
-        tabla.getColumns().add(Tablas.crearColumnaPosicion());
+        tabla.getColumns().add(Tablas.crearColumnaPosicion(() -> true));
         Tablas.agregarColumnaEquipo(tabla, "EQUIPO", fila -> fila.equipo(), 210);
+        // Columna del orden de la tabla: sin ella parecía desordenada, porque dos equipos con casi los
+        // mismos puntos medios pueden tener la posición media al revés (INC-18)
+        Tablas.agregarColumnaCentrada(tabla, "POS. MEDIA", fila -> decimal(fila.posicionMedia()), 85);
         Tablas.agregarColumnaCentrada(tabla, "PTS HOY", fila -> String.valueOf(fila.puntosActuales()), 75);
         Tablas.agregarColumnaCentrada(tabla, "PTS FINAL", fila -> decimal(fila.puntosMedios()), 85)
                 .getStyleClass().add("celda-negrita");
@@ -42,7 +45,8 @@ public final class VistaSimulacion {
         tabla.setPlaceholder(new Label("Simulando la temporada..."));
         Tablas.ajustarAlAncho(tabla);
 
-        Label aviso = new Label("PTS FINAL, GOLES y DG son medias de todas las temporadas simuladas. "
+        Label aviso = new Label("La tabla está ordenada por POS. MEDIA, el puesto medio en todas las temporadas "
+                + "simuladas; PTS FINAL, GOLES y DG también son medias. "
                 + "\"–\" significa que no ha pasado en ninguna simulación. El modelo no conoce fichajes, "
                 + "lesiones ni cambios de entrenador.");
         aviso.getStyleClass().add("texto-suave");

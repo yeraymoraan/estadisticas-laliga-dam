@@ -1,5 +1,6 @@
 package es.fraydiegotadeo.laliga.ui;
 
+import es.fraydiegotadeo.laliga.model.FichaClub;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -26,6 +27,16 @@ class FichaEquipoTest {
         assertTrue(zaragoza.startsWith("Sin datos del club"));
         assertFalse(zaragoza.contains("desapareció"));
         assertTrue(logrones.contains("desapareció"));
+    }
+
+    @Test
+    void elEstadioSeDiceQueEsElActual() {
+        // INC-16: en 1995/96 el Atlético jugaba en el Calderón, no en el estadio que da hoy la API
+        FichaClub atletico = new FichaClub("Ath Madrid", "https://crests.football-data.org/78.png", 1903,
+                "Estadio Metropolitano", "Red / White / Blue");
+
+        assertEquals("Fundado en 1903 · Estadio actual: Estadio Metropolitano · Colores: rojo, blanco y azul",
+                VistaEquipos.textoClub("Ath Madrid", atletico));
     }
 
     @Test

@@ -6,6 +6,7 @@ import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
@@ -15,10 +16,16 @@ import java.util.List;
 public final class VistaClasificacion {
 
     private final TableView<ClasificacionService.Fila> tabla = new TableView<>();
+    private final HBox leyenda = Tablas.crearLeyendaZonas();
+    private final Label avisoZonas = new Label("Los colores de Champions, Europa League, Conference League y "
+            + "descenso solo se ponen en la temporada en curso: en las pasadas el reparto de plazas era otro "
+            + "(la Conference League empezó en 2021 y en los años 90 había promoción de descenso).");
     private final VBox raiz;
+    /** Se colorean las zonas solo en la temporada en curso (INC-15). */
+    private boolean colorearZonas = true;
 
     public VistaClasificacion() {
-        tabla.getColumns().add(Tablas.crearColumnaPosicion());
+        tabla.getColumns().add(Tablas.crearColumnaPosicion(() -> colorearZonas));
         Tablas.agregarColumnaEquipo(tabla, "EQUIPO", ClasificacionService.Fila::equipo, 230);
         Tablas.agregarColumnaCentrada(tabla, "PJ", fila -> String.valueOf(fila.jugados()), 60);
         Tablas.agregarColumnaCentrada(tabla, "V", fila -> String.valueOf(fila.victorias()), 55);
@@ -41,7 +48,9 @@ public final class VistaClasificacion {
         aviso.getStyleClass().add("texto-suave");
         aviso.setWrapText(true);
 
-        raiz = new VBox(12, tabla, Tablas.crearLeyendaZonas(), aviso);
+        avisoZonas.getStyleClass().add("texto-suave");
+        avisoZonas.setWrapText(true);
+        raiz = new VBox(12, tabla, leyenda, avisoZonas, aviso);
         VBox.setVgrow(tabla, Priority.ALWAYS);
     }
 
@@ -49,9 +58,23 @@ public final class VistaClasificacion {
         return raiz;
     }
 
-    /** Muestra la clasificación ya calculada. */
-    public void mostrar(List<ClasificacionService.Fila> filas) {
+    /**
+     * Muestra la clasificación ya calculada.
+     *
+     * @param filas    la clasificación ordenada
+     * @param enCurso  true si es la temporada en curso: solo entonces se colorean las zonas
+     */
+    public void mostrar(List<ClasificacionService.Fila> filas, boolean enCurso) {
+        colorearZonas = enCurso;
+        // En la temporada en curso se ve la leyenda; en las pasadas, el aviso de por qué no hay colores.
+        // setManaged(false) hace que lo oculto no deje un hueco en blanco.
+        leyenda.setVisible(enCurso);
+        leyenda.setManaged(enCurso);
+        avisoZonas.setVisible(!enCurso);
+        avisoZonas.setManaged(!enCurso);
         tabla.setItems(FXCollections.observableArrayList(filas));
+        // Las celdas ya creadas no se repintan solas al cambiar colorearZonas
+        tabla.refresh();
     }
 
     /** Diferencia de goles con signo: +12, 0, -5. */

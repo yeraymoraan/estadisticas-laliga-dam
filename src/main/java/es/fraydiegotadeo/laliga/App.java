@@ -465,7 +465,8 @@ public final class App extends Application {
             List<PartidoVista> partidos = repositorio.listarPartidos(temporada);
             vistaPartidos.mostrar(partidos, repositorio.listarJornadas(temporada));
             vistaEquipos.mostrar(partidos);
-            vistaClasificacion.mostrar(servicioClasificacion.calcular(partidos));
+            boolean enCurso = temporada == ActualizacionService.temporadaEnCurso(LocalDate.now());
+            vistaClasificacion.mostrar(servicioClasificacion.calcular(partidos), enCurso);
         } catch (SQLException ex) {
             mostrarError("Error al consultar MySQL: " + ex.getMessage());
         }
