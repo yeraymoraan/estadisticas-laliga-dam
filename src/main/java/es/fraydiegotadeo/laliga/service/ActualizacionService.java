@@ -54,6 +54,10 @@ public final class ActualizacionService {
     private final ClienteApiCalendario api = new ClienteApiCalendario();
     private final ClubesService clubes;
 
+    /**
+     * @param repositorio acceso a MySQL donde se guardan los partidos
+     * @param descargas   cliente que descarga los CSV de Football-Data
+     */
     public ActualizacionService(PartidosRepository repositorio, ClienteFootballData descargas) {
         this.repositorio = repositorio;
         this.descargas = descargas;

@@ -47,6 +47,7 @@ public final class VistaPartidos {
     private final Map<PartidoVista, Integer> jornadaDePartido = new HashMap<>();
     private List<PartidoVista> todos = new ArrayList<>();
 
+    /** Crea la tabla, la barra de jornadas y la de filtros. Los partidos llegan con mostrar(). */
     public VistaPartidos() {
         // Con ajustarAlAncho el ancho es solo una proporción: al salir la barra de desplazamiento vertical
         // (más de 10 partidos con un filtro) las columnas encogen y "10" se veía como "…" (INC-21).
@@ -128,6 +129,14 @@ public final class VistaPartidos {
 
         quitarFiltros.getStyleClass().add("boton-flecha");
         quitarFiltros.setOnAction(evento -> limpiarFiltros());
+
+        // Con la ventana en su tamaño mínimo no cabe todo y el HBox encogía el desplegable y el botón hasta
+        // cortar su texto («Quitar …», INC-26). USE_PREF_SIZE: no pueden ser más estrechos de lo que necesitan;
+        // el que encoge es el buscador, que sigue funcionando aunque sea más corto
+        selectorCampo.setMinWidth(Region.USE_PREF_SIZE);
+        desde.setMinWidth(Region.USE_PREF_SIZE);
+        hasta.setMinWidth(Region.USE_PREF_SIZE);
+        quitarFiltros.setMinWidth(Region.USE_PREF_SIZE);
 
         Region hueco = new Region();
         HBox.setHgrow(hueco, Priority.ALWAYS);

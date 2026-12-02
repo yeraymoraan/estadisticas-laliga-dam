@@ -41,6 +41,7 @@ public final class VistaPrediccion {
     private final FlowPane tarjetas = new FlowPane(16, 16);
     private final VBox raiz;
 
+    /** Crea la zona de tarjetas y el resumen. Las predicciones llegan con mostrar(). */
     public VistaPrediccion() {
         tarjetas.setPrefWrapLength(ANCHO_TARJETA * 2 + 16);
 
@@ -57,6 +58,7 @@ public final class VistaPrediccion {
         VBox.setVgrow(desplazamiento, Priority.ALWAYS);
     }
 
+    /** @return el contenedor de la pantalla, para ponerlo en el centro de la ventana */
     public Node getRaiz() {
         return raiz;
     }

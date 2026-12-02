@@ -24,6 +24,7 @@ public final class VistaSimulacion {
     private final Label detalle = new Label("Simulando la temporada...");
     private final VBox raiz;
 
+    /** Crea la tabla de la simulación y su leyenda. El resultado llega con mostrar(). */
     public VistaSimulacion() {
         tabla.getColumns().add(Tablas.crearColumnaPosicion(() -> true));
         Tablas.agregarColumnaEquipo(tabla, "EQUIPO", fila -> fila.equipo(), 210);
@@ -56,6 +57,7 @@ public final class VistaSimulacion {
         VBox.setVgrow(tabla, Priority.ALWAYS);
     }
 
+    /** @return el contenedor de la pantalla, para ponerlo en el centro de la ventana */
     public Node getRaiz() {
         return raiz;
     }

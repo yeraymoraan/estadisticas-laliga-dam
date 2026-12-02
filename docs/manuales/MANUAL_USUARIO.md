@@ -131,7 +131,17 @@ Si se cambia a una temporada en la que el equipo no estaba en Primera, la ficha 
 
 *Figura 8. El Alavés en la temporada 1995/96, cuando jugaba en una división inferior.*
 
-## 7. Preguntas frecuentes
+## 7. Uso con el teclado
+
+- **Tab** pasa de un control al siguiente y **Mayús + Tab** vuelve al anterior. El control que tiene el foco se ve
+  con un borde (blanco en el menú, morado en el resto).
+- En el menú, las **flechas ↑ y ↓** cambian de pantalla.
+- **Espacio** pulsa el botón que tiene el foco (por ejemplo «Actualizar datos» o «← Volver»).
+
+La ventana se puede hacer más pequeña hasta 1000 × 650 píxeles. A ese tamaño algunas columnas de Partidos y
+Simulación se abrevian con «…»; al hacer la ventana más ancha se ven enteras.
+
+## 8. Preguntas frecuentes
 
 **¿De dónde salen los datos?** Los resultados y las estadísticas, de los CSV de Football-Data.co.uk. La jornada oficial,
 la próxima jornada, los escudos y los datos de los clubes, de la API de football-data.org. Los escudos de los equipos

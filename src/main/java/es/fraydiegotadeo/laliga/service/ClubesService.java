@@ -76,6 +76,10 @@ public final class ClubesService {
     private final ClienteApiCalendario api;
     private final ClienteFootballData descargas;
 
+    /**
+     * @param api       cliente de football-data.org para los datos de los clubes
+     * @param descargas cliente que descarga las imágenes de los escudos
+     */
     public ClubesService(ClienteApiCalendario api, ClienteFootballData descargas) {
         this.api = api;
         this.descargas = descargas;

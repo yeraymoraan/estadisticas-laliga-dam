@@ -9,5 +9,6 @@ package es.fraydiegotadeo.laliga;
 public final class Launcher {
     private Launcher() {}
 
+    /** @param args argumentos de la línea de comandos; se pasan tal cual a App */
     public static void main(String[] args) { App.main(args); }
 }

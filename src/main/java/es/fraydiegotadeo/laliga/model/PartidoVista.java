@@ -49,26 +49,32 @@ public record PartidoVista(
         return valorLocal + " - " + valorVisitante;
     }
 
+    /** @return remates "local - visitante", o "N/D" si la fuente no los tiene */
     public String remates() {
         return par(rematesLocal, rematesVisitante);
     }
 
+    /** @return remates a puerta "local - visitante", o "N/D" */
     public String rematesPuerta() {
         return par(rematesPuertaLocal, rematesPuertaVisitante);
     }
 
+    /** @return córners "local - visitante", o "N/D" */
     public String corners() {
         return par(cornersLocal, cornersVisitante);
     }
 
+    /** @return tarjetas amarillas "local - visitante", o "N/D" */
     public String amarillas() {
         return par(amarillasLocal, amarillasVisitante);
     }
 
+    /** @return tarjetas rojas "local - visitante", o "N/D" */
     public String rojas() {
         return par(rojasLocal, rojasVisitante);
     }
 
+    /** @return faltas "local - visitante", o "N/D" */
     public String faltas() {
         return par(faltasLocal, faltasVisitante);
     }

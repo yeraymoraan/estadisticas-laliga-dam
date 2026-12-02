@@ -34,10 +34,12 @@ public final class BacktestingService {
     public record Resultado(int partidos, int aciertos, int aciertosBase,
                             double brierModelo, double brierBase, double errorGoles) {
 
+        /** @return aciertos del modelo entre partidos evaluados (0,511 = 51,1 %) */
         public double porcentajeAciertos() {
             return (double) aciertos / partidos;
         }
 
+        /** @return lo mismo para el modelo base */
         public double porcentajeAciertosBase() {
             return (double) aciertosBase / partidos;
         }

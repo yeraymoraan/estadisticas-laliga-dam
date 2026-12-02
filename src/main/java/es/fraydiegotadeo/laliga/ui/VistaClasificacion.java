@@ -24,6 +24,7 @@ public final class VistaClasificacion {
     /** Se colorean las zonas solo en la temporada en curso (INC-15). */
     private boolean colorearZonas = true;
 
+    /** Crea la tabla con sus columnas, la leyenda de colores y los avisos. Los datos llegan con mostrar(). */
     public VistaClasificacion() {
         tabla.getColumns().add(Tablas.crearColumnaPosicion(() -> colorearZonas));
         Tablas.agregarColumnaEquipo(tabla, "EQUIPO", ClasificacionService.Fila::equipo, 230);
@@ -54,6 +55,7 @@ public final class VistaClasificacion {
         VBox.setVgrow(tabla, Priority.ALWAYS);
     }
 
+    /** @return el contenedor de la pantalla, para ponerlo en el centro de la ventana */
     public Node getRaiz() {
         return raiz;
     }
