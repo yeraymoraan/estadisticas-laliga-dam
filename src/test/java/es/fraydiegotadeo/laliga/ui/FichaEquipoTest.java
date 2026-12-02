@@ -40,6 +40,16 @@ class FichaEquipoTest {
     }
 
     @Test
+    void sinPartidosDiceQueJugoEnUnaDivisionInferior() {
+        // El Alavés existía en 1995/96 pero estaba en Segunda B
+        assertTrue(VistaEquipos.textoSinPartidos("Alaves").startsWith("Esta temporada jugó en una división inferior"));
+        // El Logroñés desapareció: en algunas temporadas ya no jugaba en ninguna división
+        String logrones = VistaEquipos.textoSinPartidos("Logrones");
+        assertTrue(logrones.contains("o el club ya había desaparecido"));
+        assertFalse(logrones.startsWith("Esta temporada jugó"));
+    }
+
+    @Test
     void traduceLosColoresDeLaApi() {
         assertEquals("rojo, blanco y azul", VistaEquipos.traducirColores("Red / White / Blue"));
         assertEquals("verde y blanco", VistaEquipos.traducirColores("Green / White"));

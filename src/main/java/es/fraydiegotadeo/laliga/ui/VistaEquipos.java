@@ -23,6 +23,7 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.text.TextAlignment;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -68,7 +69,10 @@ public final class VistaEquipos {
     private final NumberAxis ejePuntos = new NumberAxis();
     private final LineChart<Number, Number> grafico = new LineChart<>(ejePartidos, ejePuntos);
     /** Se ve en lugar del gráfico cuando el equipo no jugó esa temporada (no hay puntos que dibujar). */
-    private final Label sinGrafico = new Label("Sin partidos en esta temporada");
+    private final Label sinGrafico = new Label();
+    // Textos que se ven en las tablas vacías; cambian según el equipo (textoSinPartidos)
+    private final Label sinMedias = new Label();
+    private final Label sinPartidos = new Label();
     private final TableView<EstadisticasEquipoService.Fila> tablaMedias = new TableView<>();
     private final TableView<PartidoVista> tablaPartidos = new TableView<>();
     private final ScrollPane raiz;
@@ -142,6 +146,13 @@ public final class VistaEquipos {
         grafico.setAnimated(false);
         grafico.setPrefHeight(320);
         sinGrafico.setVisible(false);
+        // El texto es largo: se parte en varias líneas centradas para que quepa en la tarjeta
+        sinGrafico.setWrapText(true);
+        sinGrafico.setTextAlignment(TextAlignment.CENTER);
+        sinGrafico.setMaxWidth(300);
+        sinMedias.setWrapText(true);
+        sinMedias.setTextAlignment(TextAlignment.CENTER);
+        sinMedias.setMaxWidth(400);
     }
 
     private void prepararTablaMedias() {
@@ -152,7 +163,7 @@ public final class VistaEquipos {
         Tablas.agregarColumnaCentrada(tablaMedias, "TOTAL", fila -> fila.total().texto(), 115)
                 .getStyleClass().add("celda-negrita");
         Tablas.agregarColumnaCentrada(tablaMedias, "N.º", fila -> String.valueOf(fila.total().partidos()), 55);
-        tablaMedias.setPlaceholder(new Label("Sin partidos en esta temporada"));
+        tablaMedias.setPlaceholder(sinMedias);
         tablaMedias.setPrefHeight(320);
         Tablas.ajustarAlAncho(tablaMedias);
     }
@@ -179,7 +190,7 @@ public final class VistaEquipos {
         });
         Tablas.agregarColumnaCentrada(tablaPartidos, "CÓRNERS", this::corners, 90);
         Tablas.agregarColumnaCentrada(tablaPartidos, "AMARILLAS", this::amarillas, 90);
-        tablaPartidos.setPlaceholder(new Label("Sin partidos en esta temporada"));
+        tablaPartidos.setPlaceholder(sinPartidos);
         tablaPartidos.setPrefHeight(420);
         Tablas.ajustarAlAncho(tablaPartidos);
     }
@@ -279,7 +290,11 @@ public final class VistaEquipos {
         if (resumen.jugados() == 0) {
             // El equipo no estaba en Primera esa temporada: se dice claramente en vez de enseñar "0 puntos"
             balance.setText("No jugó en Primera");
-            detalle.setText("No tiene partidos en esta temporada.\nElige otro equipo de la lista o cambia de temporada.");
+            detalle.setText("Elige otro equipo de la lista o cambia de temporada.");
+            String texto = textoSinPartidos(equipo);
+            sinGrafico.setText(texto);
+            sinMedias.setText(texto);
+            sinPartidos.setText(texto);
             tablaMedias.getItems().clear();
         } else {
             balance.setText(resumen.puntos() + " puntos");
@@ -297,6 +312,24 @@ public final class VistaEquipos {
         sinGrafico.setVisible(resumen.jugados() == 0);
         mostrarGrafico(EstadisticasEquipoService.evolucionPuntos(partidos, equipo));
         tablaPartidos.setItems(FXCollections.observableArrayList(EstadisticasEquipoService.partidosDe(partidos, equipo)));
+    }
+
+    /**
+     * Qué se dice de un equipo que esa temporada no estaba en Primera, en vez de "sin partidos".
+     * Todos los equipos del histórico se fundaron antes de 1993, así que si no estaban en Primera
+     * jugaban en una división inferior (la aplicación solo tiene los partidos de Primera). La excepción
+     * son los cinco clubes que desaparecieron (Logroñés, Lleida...): después ya no jugaban, y como no
+     * tenemos la fecha de cada desaparición se dicen las dos posibilidades para no afirmar algo falso.
+     *
+     * @param equipo nombre de Football-Data
+     * @return el texto que sale en el gráfico y en las tablas vacías
+     */
+    static String textoSinPartidos(String equipo) {
+        if (ClubesService.escudoDeHeredero(equipo)) {
+            return "Esta temporada no estaba en Primera: jugaba en una división inferior o el club ya había "
+                    + "desaparecido. Aquí solo están los partidos de Primera.";
+        }
+        return "Esta temporada jugó en una división inferior. Aquí solo están los partidos de Primera.";
     }
 
     /** Una línea con los puntos acumulados: en el eje X el número de partido y en el Y los puntos. */
