@@ -66,7 +66,12 @@
     -fx-text-fill: -color-menu-texto;
     -fx-font-size: 14px;
     -fx-alignment: center-left;
-    -fx-padding: 10 14 10 14;
+    /* Borde transparente de 2 px que se colorea con el foco del teclado (INC-24); el padding es
+       2 px menor que antes para que el botón mida lo mismo */
+    -fx-padding: 8 12 8 12;
+    -fx-border-color: transparent;
+    -fx-border-width: 2;
+    -fx-border-radius: 8;
     -fx-background-radius: 8;
     -fx-cursor: hand;
     -fx-max-width: infinity;
@@ -81,6 +86,12 @@
     -fx-background-color: -color-principal;
     -fx-text-fill: white;
     -fx-font-weight: bold;
+}
+
+/* :focus-visible (JavaFX 19 o posterior) solo se activa cuando el foco llega con el teclado (Tab),
+   no al hacer clic. Sin esto no se veía qué botón tenía el foco (INC-24, WCAG 2.4.7) */
+.nav-boton:focus-visible, .boton-menu:focus-visible {
+    -fx-border-color: white;
 }
 
 .estado-menu {
@@ -130,7 +141,10 @@
     -fx-background-color: -color-menu-activo;
     -fx-text-fill: -color-menu-texto;
     -fx-background-radius: 8;
-    -fx-padding: 8 12 8 12;
+    -fx-padding: 6 10 6 10;
+    -fx-border-color: transparent;
+    -fx-border-width: 2;
+    -fx-border-radius: 8;
     -fx-cursor: hand;
     -fx-max-width: infinity;
 }
@@ -155,6 +169,11 @@
     -fx-background-color: -color-principal-claro;
 }
 
+.boton-principal:focus-visible, .boton-flecha:focus-visible {
+    -fx-border-color: -color-principal-oscuro;
+    -fx-border-radius: 8;
+}
+
 .buscador, .combo-box, .date-picker {
     -fx-background-color: -color-tarjeta;
     -fx-border-color: -color-borde;
@@ -163,7 +182,7 @@
     -fx-padding: 6 10 6 10;
 }
 
-.buscador:focused, .combo-box:focused {
+.buscador:focused, .combo-box:focused, .date-picker:focused {
     -fx-border-color: -color-principal;
 }
 
@@ -183,6 +202,11 @@
     /* Quita el borde azul que JavaFX pone a la tabla al hacer clic */
     -fx-focus-color: transparent;
     -fx-faint-focus-color: transparent;
+}
+
+/* Con el teclado sí hay que ver que la tabla tiene el foco (las flechas mueven la fila elegida) */
+.table-view:focus-visible {
+    -fx-border-color: -color-principal;
 }
 
 .table-view .column-header-background {

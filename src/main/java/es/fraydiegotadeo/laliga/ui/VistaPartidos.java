@@ -130,6 +130,14 @@ public final class VistaPartidos {
         quitarFiltros.getStyleClass().add("boton-flecha");
         quitarFiltros.setOnAction(evento -> limpiarFiltros());
 
+        // Con la ventana en su tamaño mínimo no cabe todo y el HBox encogía el desplegable y el botón hasta
+        // cortar su texto («Quitar …», INC-26). USE_PREF_SIZE: no pueden ser más estrechos de lo que necesitan;
+        // el que encoge es el buscador, que sigue funcionando aunque sea más corto
+        selectorCampo.setMinWidth(Region.USE_PREF_SIZE);
+        desde.setMinWidth(Region.USE_PREF_SIZE);
+        hasta.setMinWidth(Region.USE_PREF_SIZE);
+        quitarFiltros.setMinWidth(Region.USE_PREF_SIZE);
+
         Region hueco = new Region();
         HBox.setHgrow(hueco, Priority.ALWAYS);
         HBox filtros = new HBox(8, buscador, selectorCampo, desde, hasta, hueco, quitarFiltros);

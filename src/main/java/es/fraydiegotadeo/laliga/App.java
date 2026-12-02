@@ -156,15 +156,16 @@ public final class App extends Application {
         prepararBotonMenu(botonClasificacion, "nav-clasificacion", grupo);
         prepararBotonMenu(botonPartidos, "nav-partidos", grupo);
         prepararBotonMenu(botonEquipos, "nav-equipos", grupo);
-        botonJornada.setOnAction(evento -> irA(botonJornada));
-        botonSimulacion.setOnAction(evento -> irA(botonSimulacion));
-        botonClasificacion.setOnAction(evento -> irA(botonClasificacion));
-        botonPartidos.setOnAction(evento -> irA(botonPartidos));
-        botonEquipos.setOnAction(evento -> irA(botonEquipos));
-        // Si se pulsa otra vez el botón activo se desmarcaría; así se evita que no quede ninguno
+        // Se cambia de pantalla cuando cambia el botón elegido del grupo, sea con el ratón o con las
+        // flechas del teclado. Antes se usaba setOnAction, pero las flechas marcaban otro botón sin
+        // lanzarlo y la pantalla no cambiaba (INC-25).
         grupo.selectedToggleProperty().addListener((propiedad, anterior, nuevo) -> {
             if (nuevo == null) {
+                // Si se pulsa otra vez el botón activo se desmarcaría; así se evita que no quede ninguno
                 anterior.setSelected(true);
+            } else if (nuevo != pantallaActual) {
+                // El grupo guarda un Toggle; todos los botones del menú son ToggleButton
+                irA((ToggleButton) nuevo);
             }
         });
 
@@ -218,6 +219,10 @@ public final class App extends Application {
         botonVolver.getStyleClass().add("boton-flecha");
         botonVolver.setDisable(true);
         botonVolver.setOnAction(evento -> volver());
+        // Con la ventana estrecha y un título largo («Simulación de la liga») el botón se encogía a «← V…»
+        // (INC-26). Así nunca es más estrecho que su texto: lo que se recorta es el subtítulo
+        botonVolver.setMinWidth(Region.USE_PREF_SIZE);
+        selectorTemporada.setMinWidth(Region.USE_PREF_SIZE);
 
         Region hueco = new Region();
         HBox.setHgrow(hueco, Priority.ALWAYS);
