@@ -37,6 +37,7 @@ import javafx.util.StringConverter;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -85,6 +86,23 @@ public final class App extends Application {
     /** StackPane: contenedor que muestra sus hijos uno encima de otro; aquí solo tiene la pantalla activa. */
     private final StackPane zonaPantalla = new StackPane();
 
+    /**
+     * Un paso del historial: qué pantalla se veía (su botón del menú) y con qué temporada.
+     * Es un record: una clase solo de datos en la que Java crea el constructor y los métodos
+     * pantalla() y temporada().
+     */
+    private record Paso(ToggleButton pantalla, Integer temporada) {
+    }
+
+    // Botón Volver: funciona como el "atrás" del navegador
+    private final Button botonVolver = new Button("← Volver");
+    /** Pasos anteriores. Funciona como una pila: se añade al final y se vuelve al último. */
+    private final List<Paso> historial = new ArrayList<>();
+    private ToggleButton pantallaActual;
+    private Integer temporadaActual;
+    /** true mientras se vuelve atrás, para que ese cambio no se guarde otra vez en el historial. */
+    private boolean volviendo = false;
+
     public static void main(String[] args) {
         launch(args);
     }
@@ -107,8 +125,7 @@ public final class App extends Application {
         ventana.show();
 
         // Al abrir se enseña la próxima jornada, que es la pantalla principal
-        botonJornada.setSelected(true);
-        mostrarJornada();
+        mostrarPantalla(botonJornada);
 
         // Primero se enseña lo que ya hay en MySQL y en data/ y después se buscan datos nuevos en internet
         vistaEquipos.mostrarFichas(ClubesService.cargar());
@@ -133,11 +150,11 @@ public final class App extends Application {
         prepararBotonMenu(botonClasificacion, "nav-clasificacion", grupo);
         prepararBotonMenu(botonPartidos, "nav-partidos", grupo);
         prepararBotonMenu(botonEquipos, "nav-equipos", grupo);
-        botonJornada.setOnAction(evento -> mostrarJornada());
-        botonSimulacion.setOnAction(evento -> mostrarSimulacion());
-        botonClasificacion.setOnAction(evento -> mostrarClasificacion());
-        botonPartidos.setOnAction(evento -> mostrarPartidos());
-        botonEquipos.setOnAction(evento -> mostrarEquipos());
+        botonJornada.setOnAction(evento -> irA(botonJornada));
+        botonSimulacion.setOnAction(evento -> irA(botonSimulacion));
+        botonClasificacion.setOnAction(evento -> irA(botonClasificacion));
+        botonPartidos.setOnAction(evento -> irA(botonPartidos));
+        botonEquipos.setOnAction(evento -> irA(botonEquipos));
         // Si se pulsa otra vez el botón activo se desmarcaría; así se evita que no quede ninguno
         grupo.selectedToggleProperty().addListener((propiedad, anterior, nuevo) -> {
             if (nuevo == null) {
@@ -189,11 +206,16 @@ public final class App extends Application {
                 return null; // No se usa: el selector no deja escribir
             }
         });
-        selectorTemporada.setOnAction(evento -> cargarPartidos());
+        selectorTemporada.setOnAction(evento -> cambiarTemporada());
+
+        // Al principio no hay a dónde volver
+        botonVolver.getStyleClass().add("boton-flecha");
+        botonVolver.setDisable(true);
+        botonVolver.setOnAction(evento -> volver());
 
         Region hueco = new Region();
         HBox.setHgrow(hueco, Priority.ALWAYS);
-        HBox cabecera = new HBox(textos, hueco, selectorTemporada);
+        HBox cabecera = new HBox(16, botonVolver, textos, hueco, selectorTemporada);
         cabecera.setStyle("-fx-alignment: center-left;");
 
         VBox contenido = new VBox(cabecera, zonaPantalla);
@@ -208,6 +230,73 @@ public final class App extends Application {
         subtituloPantalla.setText(subtitulo);
         selectorTemporada.setVisible(conTemporada);
         zonaPantalla.getChildren().setAll(pantalla);
+    }
+
+    /** El usuario pulsa un botón del menú: se guarda dónde estaba y se cambia de pantalla. */
+    private void irA(ToggleButton boton) {
+        // Pulsar el botón de la pantalla en la que ya se está no es un paso nuevo
+        if (boton != pantallaActual) {
+            guardarPaso();
+        }
+        mostrarPantalla(boton);
+    }
+
+    /** Enseña la pantalla de ese botón del menú y lo deja marcado. */
+    private void mostrarPantalla(ToggleButton boton) {
+        pantallaActual = boton;
+        boton.setSelected(true);
+        if (boton == botonJornada) {
+            mostrarJornada();
+        } else if (boton == botonSimulacion) {
+            mostrarSimulacion();
+        } else if (boton == botonClasificacion) {
+            mostrarClasificacion();
+        } else if (boton == botonPartidos) {
+            mostrarPartidos();
+        } else {
+            mostrarEquipos();
+        }
+    }
+
+    /**
+     * El usuario elige otra temporada. También es un paso del historial: Volver deja la temporada
+     * que había antes. Se ignora el null que pone JavaFX un momento al recargar la lista.
+     */
+    private void cambiarTemporada() {
+        Integer nueva = selectorTemporada.getValue();
+        if (nueva == null) {
+            return;
+        }
+        if (temporadaActual != null && !nueva.equals(temporadaActual)) {
+            guardarPaso();
+        }
+        temporadaActual = nueva;
+        cargarPartidos();
+    }
+
+    /** Apunta en el historial la pantalla y la temporada que se están viendo ahora. */
+    private void guardarPaso() {
+        if (volviendo || pantallaActual == null) {
+            return;
+        }
+        historial.add(new Paso(pantallaActual, temporadaActual));
+        botonVolver.setDisable(false);
+    }
+
+    /** Vuelve al último paso del historial y lo quita de la lista. */
+    private void volver() {
+        if (historial.isEmpty()) {
+            return;
+        }
+        Paso paso = historial.remove(historial.size() - 1);
+        volviendo = true;
+        mostrarPantalla(paso.pantalla());
+        // Cambiar el valor del selector lanza cambiarTemporada(), que recarga los partidos
+        if (paso.temporada() != null && !paso.temporada().equals(selectorTemporada.getValue())) {
+            selectorTemporada.setValue(paso.temporada());
+        }
+        volviendo = false;
+        botonVolver.setDisable(historial.isEmpty());
     }
 
     private void mostrarJornada() {
