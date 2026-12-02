@@ -28,3 +28,7 @@ Thumbs.db
 
 # Configuración local de la conexión (puede tener la contraseña de MySQL)
 laliga.properties
+
+# Memoria y archivos de entrega generados (docs\memoria\generar_memoria.ps1)
+entrega/
+*.docx
