@@ -2,6 +2,28 @@
 
 Fecha de inicio del repositorio: 16/10/2026. Entrega final: 04/12/2026. Defensa: 10 u 11/12/2026.
 
+## Estado a 2 de diciembre de 2026
+
+| Parte | Estado | Detalle |
+|---|---|---|
+| Histórico en MySQL | Terminado | 34 temporadas (1993/94–2026/27), 12.843 partidos, descargados y actualizados solos |
+| Pantallas | Terminado | Próxima jornada, Simulación, Clasificación, Partidos y Equipos, con botón Volver |
+| Predicción (Poisson) | Terminado | Backtesting de 5 temporadas: acierta entre el 51,1 % y el 53,4 % y mejora a la referencia (`docs/MODELO_PREDICCION.md`) |
+| Simulación (Monte Carlo) | Terminado | 10.000 temporadas; validada con 2025/26 (`docs/SIMULACION.md`) |
+| API REST | Terminado | Calendario, jornada oficial y escudos de football-data.org |
+| Jornada oficial de temporadas pasadas | Parcial | Solo desde la 2023/24: el plan gratuito de la API no da las anteriores (INC-17) |
+| CRUD de equipos y partidos (RF-01/02) | Descartado | 30/11/2026: solo datos reales descargados |
+| Ejecutable para Windows | Terminado | `empaquetar.ps1` → ZIP con `LaLigaStats.exe` y Java incluido; probado en este equipo |
+| Pruebas | Terminado | 72 pruebas JUnit en 18 clases, en GitHub Actions; 23 incidencias registradas (22 resueltas, 1 parcial) |
+| Documentación | Terminado | Memoria con la plantilla (PDF), manuales con capturas, diagramas y necesidades del sector |
+| Prueba beta en otro ordenador | Pendiente | Instalar el ZIP siguiendo solo el manual |
+| Defensa | Pendiente | Presentación, guion de la demostración, plan B y ensayo de preguntas (5–9/12) |
+
+Desde el 1/12/2026, por indicación del tutor, no se añaden funcionalidades nuevas: solo se corrigen fallos
+reproducidos y se completa la documentación.
+
+Lo que sigue es el registro de cómo se planificó el proyecto en cada momento. Se conserva tal como se escribió.
+
 ## Primer avance (16 de octubre)
 
 - Alcance fijado: solo Primera División española, muchas temporadas históricas.
@@ -61,3 +83,6 @@ Los hitos originales de octubre se conservan abajo como referencia histórica.
 ## Para consultar al tutor
 
 La propuesta inicial contemplaba introducción manual y excluía predicciones. Confirmar por escrito la **ampliación** (histórico de LaLiga, importador, predicciones y simulación final), manteniendo Java/JavaFX/MySQL.
+
+Hecho: la ampliación se entregó por escrito el 16/10/2026 (propuesta modificada) y el descarte del CRUD se comunicó el
+30/11/2026.

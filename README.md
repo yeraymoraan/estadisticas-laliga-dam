@@ -125,8 +125,8 @@ El código está en `src/main/java/es/fraydiegotadeo/laliga` y lo he separado en
 
 | Paquete | Qué hay dentro |
 |---|---|
-| `model` | Las clases con los datos: partidos jugados, partidos pendientes y los nombres completos de los equipos |
-| `importer` | Lo que descarga y lee los CSV de Football-Data |
+| `model` | Las clases con los datos: partidos jugados y pendientes, la fila de un partido para la tabla, la ficha de un club y los nombres completos de los equipos |
+| `importer` | Lo que descarga y lee los CSV de Football-Data y lo que pide el calendario a la API de football-data.org |
 | `repository` | La conexión con MySQL y las consultas (JDBC con `PreparedStatement`) |
 | `service` | Los cálculos: clasificación, jornadas, modelo de Poisson, comprobación del modelo, simulación y actualización de datos |
 | `ui` | Las pantallas de JavaFX. Los colores y el diseño están en `src/main/resources/.../estilos.css` |
@@ -135,8 +135,9 @@ El código está en `src/main/java/es/fraydiegotadeo/laliga` y lo he separado en
 
 ## Pruebas
 
-Hay 36 pruebas con JUnit en `src/test/java`: lector de CSV, modelo de Poisson, simulación, jornadas, etc. No
-necesitan base de datos. Se pasan con botón derecho sobre `src/test/java` → Run tests, o desde la terminal con:
+Hay 72 pruebas con JUnit en 18 clases dentro de `src/test/java`: lectores de CSV y de la API, modelo de Poisson,
+simulación, clasificación, jornadas, filtros, etc. No necesitan base de datos ni internet, y GitHub Actions las pasa
+cada vez que se sube un cambio. Se pasan con botón derecho sobre `src/test/java` → Run tests, o desde la terminal con:
 
 ```
 .\mvnw.cmd clean test
@@ -160,6 +161,9 @@ necesitan base de datos. Se pasan con botón derecho sobre `src/test/java` → R
 
 - [Manual de instalación](docs/manuales/MANUAL_INSTALACION.md), paso a paso desde el ZIP.
 - [Manual de usuario](docs/manuales/MANUAL_USUARIO.md), con capturas de cada pantalla.
+- [Diagramas](docs/DIAGRAMAS.md): casos de uso, entidad-relación y arquitectura.
+- [Incidencias](docs/INCIDENCIAS.md): los fallos encontrados, cómo se reprodujeron y cómo se arreglaron.
+- [Estado y planificación](docs/ESTADO_Y_PLAN.md) y [cumplimiento de la rúbrica](docs/MATRIZ_RUBRICA.md).
 
 El repositorio con todo el historial de cambios y la documentación está en
 https://github.com/yeraymoraan/estadisticas-laliga-dam
