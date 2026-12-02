@@ -1,0 +1,41 @@
+%% Arquitectura por capas de LaLiga Stats (paquetes de es.fraydiegotadeo.laliga)
+%% Las flechas indican "usa a"; model (records inmutables) lo usan todas las capas
+%% Punteadas: App lee los partidos directamente del repositorio y ClubesService lee data/clubes.json
+flowchart TB
+    subgraph ui["ui · JavaFX"]
+        app["App<br/>(ventana, menú, historial Volver)"]
+        vistas["VistaPrediccion · VistaSimulacion · VistaClasificacion<br/>VistaPartidos · VistaEquipos · Tablas · Escudos"]
+    end
+
+    subgraph service["service · lógica y cálculos"]
+        servicios["ActualizacionService · PrediccionService · SimulacionService<br/>ClasificacionService · JornadasService · FiltroPartidos<br/>EstadisticasEquipoService · ClubesService"]
+        modelo["ModeloPoisson · MediasEquipos · BacktestingService · Prediccion"]
+    end
+
+    subgraph repository["repository · JDBC"]
+        repo["PartidosRepository<br/>(PreparedStatement)"]
+        conexion["ConexionMySql<br/>(variables de entorno)"]
+    end
+
+    subgraph importer["importer · datos externos"]
+        importadores["ClienteFootballData · CsvPartidosParser<br/>CsvCalendarioParser · ClienteApiCalendario"]
+    end
+
+    model["model · records<br/>PartidoHistorico · PartidoVista · PartidoPendiente<br/>FichaClub · NombresEquipos"]
+
+    mysql[("MySQL<br/>laliga_dam")]
+    datos[/"carpeta data/<br/>CSV, JSON y escudos"/]
+    web["Football-Data.co.uk · football-data.org · TheSportsDB"]
+
+    app --> vistas
+    app --> servicios
+    app -.-> repo
+    vistas --> servicios
+    servicios --> modelo
+    servicios --> repo
+    servicios --> importadores
+    servicios -.-> datos
+    repo --> conexion
+    conexion --> mysql
+    importadores --> web
+    importadores --> datos

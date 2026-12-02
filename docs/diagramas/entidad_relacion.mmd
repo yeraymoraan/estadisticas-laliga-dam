@@ -1,0 +1,48 @@
+%% Diagrama entidad-relación de la base de datos laliga_dam (sql/schema.sql)
+%% PK = clave primaria, FK = clave foránea, UK = valor único
+erDiagram
+    TEMPORADAS ||--o{ PARTICIPANTES : "tiene"
+    EQUIPOS ||--o{ PARTICIPANTES : "participa en"
+    TEMPORADAS ||--o{ PARTIDOS : "agrupa"
+    EQUIPOS ||--o{ PARTIDOS : "juega en casa"
+    EQUIPOS ||--o{ PARTIDOS : "juega fuera"
+
+    TEMPORADAS {
+        BIGINT id PK
+        SMALLINT inicio UK "año de inicio, 1900-2100"
+        VARCHAR nombre UK "p. ej. 2026/27"
+    }
+
+    EQUIPOS {
+        BIGINT id PK
+        VARCHAR nombre UK "nombre en Football-Data"
+    }
+
+    PARTICIPANTES {
+        BIGINT temporada_id PK, FK
+        BIGINT equipo_id PK, FK
+    }
+
+    PARTIDOS {
+        BIGINT id PK
+        BIGINT temporada_id FK
+        TINYINT jornada "NULL si no hay jornada oficial"
+        DATE fecha
+        BIGINT equipo_local_id FK
+        BIGINT equipo_visitante_id FK
+        TINYINT goles_local "NULL = sin resultado"
+        TINYINT goles_visitante "NULL = sin resultado"
+        SMALLINT remates_local "NULL = N/D"
+        SMALLINT remates_visitante "NULL = N/D"
+        SMALLINT remates_puerta_local "NULL = N/D"
+        SMALLINT remates_puerta_visitante "NULL = N/D"
+        SMALLINT corners_local "NULL = N/D"
+        SMALLINT corners_visitante "NULL = N/D"
+        SMALLINT amarillas_local "NULL = N/D"
+        SMALLINT amarillas_visitante "NULL = N/D"
+        SMALLINT rojas_local "NULL = N/D"
+        SMALLINT rojas_visitante "NULL = N/D"
+        SMALLINT faltas_local "NULL = N/D"
+        SMALLINT faltas_visitante "NULL = N/D"
+        VARCHAR fuente "archivo de origen"
+    }

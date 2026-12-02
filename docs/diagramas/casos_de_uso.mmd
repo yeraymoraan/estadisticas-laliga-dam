@@ -1,0 +1,38 @@
+%% Diagrama de casos de uso de LaLiga Stats
+%% Mermaid no tiene un tipo propio para casos de uso: los óvalos son los casos y los rectángulos, los actores
+flowchart LR
+    usuario["«actor»<br/>Usuario"]
+
+    subgraph sistema["LaLiga Stats"]
+        direction TB
+        cu1(["CU-01 Actualizar los datos"])
+        cu2(["CU-02 Consultar la predicción<br/>de la próxima jornada"])
+        cu3(["CU-03 Simular el final<br/>de la temporada"])
+        cu4(["CU-04 Consultar la clasificación"])
+        cu5(["CU-05 Consultar y filtrar partidos"])
+        cu6(["CU-06 Consultar la ficha de un equipo"])
+        cu7(["CU-07 Elegir temporada"])
+        cu8(["CU-08 Volver a la pantalla anterior"])
+    end
+
+    escudos["«actor»<br/>TheSportsDB<br/>(escudos antiguos)"]
+    api["«actor»<br/>football-data.org<br/>(API REST)"]
+    csv["«actor»<br/>Football-Data.co.uk<br/>(CSV de partidos y calendario)"]
+
+    usuario --- cu1
+    usuario --- cu2
+    usuario --- cu3
+    usuario --- cu4
+    usuario --- cu5
+    usuario --- cu6
+    usuario --- cu8
+
+    cu7 -. "«extend»" .-> cu4
+    cu7 -. "«extend»" .-> cu5
+    cu7 -. "«extend»" .-> cu6
+
+    cu1 --- escudos
+    cu1 --- api
+    cu1 --- csv
+    cu2 --- api
+    cu2 --- csv
