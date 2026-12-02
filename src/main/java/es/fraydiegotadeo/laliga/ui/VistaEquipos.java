@@ -82,6 +82,7 @@ public final class VistaEquipos {
     /** Equipo que se está enseñando; lo usan las columnas de la tabla de partidos. */
     private String equipoActual;
 
+    /** Crea el selector de equipo, el gráfico y las tablas. Los datos llegan con mostrar() y mostrarFichas(). */
     public VistaEquipos() {
         prepararSelector();
         prepararGrafico();
@@ -234,6 +235,7 @@ public final class VistaEquipos {
         return caja;
     }
 
+    /** @return el contenedor de la pantalla, para ponerlo en el centro de la ventana */
     public Node getRaiz() {
         return raiz;
     }

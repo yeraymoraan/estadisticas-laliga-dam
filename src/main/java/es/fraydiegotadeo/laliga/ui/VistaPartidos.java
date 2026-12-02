@@ -47,6 +47,7 @@ public final class VistaPartidos {
     private final Map<PartidoVista, Integer> jornadaDePartido = new HashMap<>();
     private List<PartidoVista> todos = new ArrayList<>();
 
+    /** Crea la tabla, la barra de jornadas y la de filtros. Los partidos llegan con mostrar(). */
     public VistaPartidos() {
         // Con ajustarAlAncho el ancho es solo una proporción: al salir la barra de desplazamiento vertical
         // (más de 10 partidos con un filtro) las columnas encogen y "10" se veía como "…" (INC-21).

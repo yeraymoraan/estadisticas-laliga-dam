@@ -63,22 +63,27 @@ public record Prediccion(
         return "X";
     }
 
+    /** @return goles esperados "1,6 - 0,9" */
     public String goles() {
         return par(golesLocal, golesVisitante);
     }
 
+    /** @return córners esperados "local - visitante", o "N/D" si la fuente no tiene córners */
     public String corners() {
         return par(cornersLocal, cornersVisitante);
     }
 
+    /** @return tarjetas amarillas esperadas, o "N/D" */
     public String amarillas() {
         return par(amarillasLocal, amarillasVisitante);
     }
 
+    /** @return remates esperados, o "N/D" */
     public String remates() {
         return par(rematesLocal, rematesVisitante);
     }
 
+    /** @return faltas esperadas, o "N/D" */
     public String faltas() {
         return par(faltasLocal, faltasVisitante);
     }

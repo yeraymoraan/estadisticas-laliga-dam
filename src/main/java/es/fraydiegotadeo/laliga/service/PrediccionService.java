@@ -47,6 +47,7 @@ public final class PrediccionService {
      */
     public record PartidoPredicho(Prediccion prediccion, PartidoVista resultadoReal, Integer jornada) {
 
+        /** @return true si el partido ya tiene resultado real */
         public boolean jugado() {
             return resultadoReal != null;
         }
@@ -77,6 +78,10 @@ public final class PrediccionService {
     private final CsvCalendarioParser calendario = new CsvCalendarioParser();
     private final ClienteApiCalendario api = new ClienteApiCalendario();
 
+    /**
+     * @param repositorio acceso a MySQL para leer los partidos jugados
+     * @param descargas   cliente que descarga el calendario (fixtures.csv)
+     */
     public PrediccionService(PartidosRepository repositorio, ClienteFootballData descargas) {
         this.repositorio = repositorio;
         this.descargas = descargas;

@@ -81,6 +81,7 @@ public final class ClasificacionService {
     public record Fila(String equipo, int jugados, int victorias, int empates,
                        int derrotas, int golesFavor, int golesContra, int puntos) {
 
+        /** @return diferencia de goles: a favor menos en contra */
         public int diferencia() {
             return golesFavor - golesContra;
         }

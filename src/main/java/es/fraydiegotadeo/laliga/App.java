@@ -103,6 +103,12 @@ public final class App extends Application {
     /** true mientras se vuelve atrás, para que ese cambio no se guarde otra vez en el historial. */
     private boolean volviendo = false;
 
+    /**
+     * Arranca JavaFX: launch() crea la ventana y llama a start().
+     * Desde IntelliJ o el JAR se entra por Launcher, que llama a este método.
+     *
+     * @param args argumentos de la línea de comandos (no se usan)
+     */
     public static void main(String[] args) {
         launch(args);
     }
