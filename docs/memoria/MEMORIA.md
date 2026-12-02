@@ -100,6 +100,7 @@ Tabla: Requisitos funcionales y su estado
 | Fiabilidad | Un dato que no existe se guarda como `NULL` y se muestra «N/D». Reimportar un CSV no duplica partidos |
 | Rendimiento | Las descargas y los cálculos se hacen en otro hilo para que la ventana no se congele. 10.000 simulaciones tardan unos 0,2 segundos |
 | Usabilidad | Menú lateral, botón Volver, escudos en todas las pantallas y textos que explican lo que se ve |
+| Accesibilidad | Los colores de texto cumplen el contraste mínimo de WCAG 2.1 nivel AA (4,5:1), medido en todas las parejas de texto y fondo de la hoja de estilos (INC-23) |
 | Portabilidad | Java funciona en cualquier sistema; para Windows hay un ejecutable que lleva su propio Java |
 | Mantenimiento | Código separado por capas, comentado en español y con pruebas automáticas que se ejecutan en GitHub Actions |
 | Legal | Los archivos descargados de terceros (CSV y escudos) no se redistribuyen en el repositorio |
@@ -287,7 +288,7 @@ La simulación se validó igual: desde el 1 de octubre de 2025, con 70 partidos 
 
 ### Pruebas alfa y beta
 
-- **Alfa:** el alumno ha usado la aplicación real (desde IntelliJ y desde el ejecutable) en cada funcionalidad, con capturas. Así se encontraron muchas de las 22 incidencias registradas, por ejemplo la columna de la jornada cortada (INC-21) o la próxima jornada con solo dos partidos (INC-22).
+- **Alfa:** el alumno ha usado la aplicación real (desde IntelliJ y desde el ejecutable) en cada funcionalidad, con capturas. Así se encontraron muchas de las 23 incidencias registradas, por ejemplo la columna de la jornada cortada (INC-21) o la próxima jornada con solo dos partidos (INC-22).
 - **Beta:** pendiente a fecha de esta memoria. Consiste en instalar el ZIP en otro ordenador siguiendo solo el manual de instalación.
 
 # Planificación del desarrollo y puesta en marcha del proyecto
@@ -337,7 +338,8 @@ Tabla: Cumplimiento de los objetivos
 
 - Pruebas automáticas: 72, todas correctas.
 - Backtesting: el modelo acierta entre el 51,1 % y el 53,4 %, y mejora a la referencia en aciertos y en Brier score en las cinco temporadas.
-- Incidencias: 22 registradas; 21 resueltas y 1 parcial.
+- Incidencias: 23 registradas; 22 resueltas y 1 parcial.
+- Accesibilidad: las 17 parejas de colores de texto y fondo cumplen el contraste WCAG 2.1 AA.
 - Historial: ramas por funcionalidad fusionadas con `--no-ff` y `main` siempre estable.
 
 ## Registro y solución de incidencias
