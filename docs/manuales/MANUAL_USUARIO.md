@@ -22,8 +22,9 @@ Todas las capturas son de la aplicación real (`LaLigaStats.exe`) con los datos 
 
 ## 2. Próxima jornada
 
-Es la pantalla que sale al abrir la aplicación (figura 1). Arriba indica cuántos partidos hay y entre qué fechas.
-Debajo hay una tarjeta por partido con:
+Es la pantalla que sale al abrir la aplicación (figura 1). Arriba indica el número de la jornada, cuántos partidos
+hay y entre qué fechas. Si se juegan antes partidos de otras jornadas (adelantados o aplazados), se incluyen y su
+tarjeta lo indica, por ejemplo «Jornada 23 · Miércoles 02/12 · adelantado». Debajo hay una tarjeta por partido con:
 
 - La **barra 1 X 2**: el trozo de cada color es proporcional a la probabilidad de victoria local (1), empate (X) y
   victoria visitante (2). El resultado más probable se resalta.

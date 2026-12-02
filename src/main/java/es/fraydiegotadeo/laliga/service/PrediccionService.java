@@ -32,6 +32,9 @@ public final class PrediccionService {
     /** Archivo donde se guarda el último calendario descargado. */
     private static final Path ARCHIVO_CALENDARIO = Path.of("data", "fixtures.csv");
 
+    /** Con 20 equipos cada jornada tiene 10 partidos. */
+    private static final int PARTIDOS_POR_JORNADA = 10;
+
     /**
      * Un partido del calendario con su predicción y, si ya se ha jugado, su resultado real.
      *
@@ -158,11 +161,20 @@ public final class PrediccionService {
      * que pendientes, lo que queda son partidos sueltos de otras jornadas. La API ya los incluye junto
      * a la jornada siguiente si se juegan antes de que termine.
      *
+     * Además, el CSV cambia a lo largo del día: el 2/12/2026 a las 11:42 ya no traía la jornada 14, solo los
+     * dos adelantados (0 jugados y 2 pendientes), y la pantalla los enseñaba como si fueran la próxima
+     * jornada (INC-22). Si el CSV no llega a una jornada completa, son partidos sueltos y también se pide
+     * la jornada a la API.
+     *
      * @param calendario partidos del CSV
      * @param jugados    partidos de la temporada con resultado, por "local|visitante"
-     * @return true si no hay ningún partido pendiente o si hay más jugados que pendientes
+     * @return true si no hay ningún partido pendiente, si hay más jugados que pendientes o si el
+     *         calendario tiene menos partidos que una jornada
      */
     static boolean jornadaTerminada(List<PartidoPendiente> calendario, Map<String, PartidoVista> jugados) {
+        if (calendario.size() < PARTIDOS_POR_JORNADA) {
+            return true;
+        }
         int conResultado = 0;
         int sinResultado = 0;
         for (PartidoPendiente partido : calendario) {

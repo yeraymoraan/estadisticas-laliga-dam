@@ -48,7 +48,11 @@ public final class VistaPartidos {
     private List<PartidoVista> todos = new ArrayList<>();
 
     public VistaPartidos() {
-        Tablas.agregarColumnaCentrada(tabla, "J", partido -> String.valueOf(jornadaDePartido.get(partido)), 38);
+        // Con ajustarAlAncho el ancho es solo una proporción: al salir la barra de desplazamiento vertical
+        // (más de 10 partidos con un filtro) las columnas encogen y "10" se veía como "…" (INC-21).
+        // El ancho mínimo sí lo respeta JavaFX al repartir el ancho
+        Tablas.agregarColumnaCentrada(tabla, "J", partido -> String.valueOf(jornadaDePartido.get(partido)), 38)
+                .setMinWidth(44);
         Tablas.agregarColumna(tabla, "FECHA", partido -> Tablas.fecha(partido.fecha()), 100);
         Tablas.agregarColumnaEquipo(tabla, "LOCAL", PartidoVista::local, 215);
         Tablas.agregarColumnaCentrada(tabla, "FINAL", PartidoVista::resultado, 85)
