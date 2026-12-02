@@ -11,6 +11,7 @@ import javafx.scene.layout.Region;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 
 /** Métodos de ayuda para montar las tablas de las distintas pantallas. */
@@ -92,8 +93,13 @@ public final class Tablas {
      * JavaFX reutiliza las celdas al hacer scroll, por eso en updateItem siempre se vuelve a
      * poner (o quitar) el contenido según la fila que toque. El puesto sale del número de fila,
      * así que la tabla no se debe poder reordenar.
+     *
+     * @param conZonas dice en cada momento si hay que colorear las zonas. BooleanSupplier es una
+     *                 función sin parámetros que devuelve un boolean; se pasa como lambda
+     *                 ({@code () -> true}). Así la clasificación puede quitar los colores en las
+     *                 temporadas pasadas, cuyo reparto de plazas era otro (INC-15).
      */
-    public static <T> TableColumn<T, String> crearColumnaPosicion() {
+    public static <T> TableColumn<T, String> crearColumnaPosicion(BooleanSupplier conZonas) {
         TableColumn<T, String> columna = new TableColumn<>("#");
         columna.setPrefWidth(52);
         columna.setCellFactory(col -> new TableCell<>() {
@@ -109,7 +115,7 @@ public final class Tablas {
                 Label numero = new Label(String.valueOf(posicion));
                 numero.getStyleClass().add("posicion");
                 String estilo = claseZona(ClasificacionService.zona(posicion, equipos));
-                if (estilo != null) {
+                if (estilo != null && conZonas.getAsBoolean()) {
                     numero.getStyleClass().add(estilo);
                 }
                 setGraphic(numero);

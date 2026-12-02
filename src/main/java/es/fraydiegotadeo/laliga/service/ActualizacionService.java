@@ -21,8 +21,8 @@ import java.util.List;
  * - La primera vez (o si falta alguna temporada) descarga todo el histórico desde 1993/94.
  * - Siempre vuelve a descargar la temporada en curso, para añadir los partidos nuevos.
  *   Como el repositorio no duplica partidos, reimportar solo añade o actualiza.
- * - Si hay clave de football-data.org, guarda la jornada oficial de cada partido de la temporada en curso,
- *   que el CSV no trae (así los partidos adelantados o aplazados salen en su jornada), y descarga los
+ * - Si hay clave de football-data.org, guarda la jornada oficial de cada partido de la temporada en curso
+ *   y de las pasadas que da el plan gratuito (desde la 2023/24), que el CSV no trae (así los partidos adelantados o aplazados salen en su jornada), y descarga los
  *   escudos y datos de los clubes (ClubesService).
  *
  * Si no hay internet no se pierde nada: la aplicación sigue con lo que ya estaba guardado.
@@ -34,6 +34,9 @@ public final class ActualizacionService {
 
     /** En julio ya se considera que empieza la temporada nueva (la liga arranca en agosto). */
     private static final int MES_INICIO_TEMPORADA = 7;
+
+    /** Temporadas pasadas cuyas jornadas oficiales se piden a la API. Más antiguas, el plan gratuito da 403. */
+    private static final int TEMPORADAS_PASADAS_API = 3;
 
     /**
      * Resumen de la actualización para mostrarlo en la ventana.
@@ -125,10 +128,11 @@ public final class ActualizacionService {
 
     /**
      * Con la clave de football-data.org: guarda en MySQL la jornada oficial de cada partido de la temporada
-     * en curso y descarga los escudos y datos de los clubes. Sin clave no hace nada: la pantalla Partidos
-     * calcula la jornada contando partidos y los equipos salen con sus iniciales en vez del escudo.
-     * Son 2 peticiones (5 la primera vez, con los equipos de las temporadas pasadas); el plan gratuito
-     * permite 10 por minuto.
+     * en curso y de las pasadas que da el plan gratuito, y descarga los escudos y datos de los clubes.
+     * Sin clave no hace nada: la pantalla Partidos calcula la jornada contando partidos y los equipos
+     * salen con sus iniciales en vez del escudo.
+     * Son 2 peticiones (8 la primera vez, con las jornadas y los equipos de las temporadas pasadas);
+     * el plan gratuito permite 10 por minuto.
      */
     private void actualizarDesdeApi(int enCurso, List<String> avisos) throws SQLException {
         String clave = ConexionMySql.configuracion("LALIGA_API_KEY", "api.clave");
@@ -137,6 +141,7 @@ public final class ActualizacionService {
         }
         try {
             repositorio.guardarJornadas(enCurso, api.jornadasTemporada(clave.trim()));
+            guardarJornadasPasadas(clave.trim(), enCurso);
         } catch (IOException error) {
             avisos.add("Jornadas oficiales no disponibles: " + error.getMessage());
         }
@@ -144,6 +149,25 @@ public final class ActualizacionService {
             clubes.actualizar(clave.trim(), enCurso);
         } catch (IOException error) {
             avisos.add("Escudos no disponibles: " + error.getMessage());
+        }
+    }
+
+    /**
+     * Guarda la jornada oficial de las temporadas pasadas (INC-17). Sin ella, un partido aplazado sale
+     * en la jornada en la que se jugó: en 2024/25 la jornada 6 tenía 8 partidos y la 7, 12.
+     * Una temporada terminada ya no cambia, así que solo se pide si todavía no tiene las jornadas guardadas.
+     * Si la API responde con error (403 en las temporadas que no da el plan gratuito) se deja de pedir.
+     */
+    private void guardarJornadasPasadas(String clave, int enCurso) throws SQLException {
+        for (int temporada = enCurso - 1; temporada >= enCurso - TEMPORADAS_PASADAS_API; temporada--) {
+            if (!repositorio.listarJornadas(temporada).isEmpty()) {
+                continue;
+            }
+            try {
+                repositorio.guardarJornadas(temporada, api.jornadasTemporada(clave, temporada));
+            } catch (IOException error) {
+                return;
+            }
         }
     }
 

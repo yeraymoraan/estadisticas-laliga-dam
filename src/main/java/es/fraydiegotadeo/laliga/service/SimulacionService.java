@@ -60,7 +60,7 @@ public final class SimulacionService {
      * @param simulaciones         cuántas temporadas se simulan (por ejemplo 10.000)
      * @param semilla              semilla del generador de números aleatorios: con la misma semilla
      *                             sale siempre lo mismo, y así las pruebas se pueden repetir
-     * @return la clasificación simulada, ordenada por puntos medios
+     * @return la clasificación simulada, ordenada por posición media (la mejor primero)
      */
     public Resultado simular(List<PartidoVista> temporada, List<PartidoVista> temporadaAnterior,
                              LocalDate fechaCorte, int simulaciones, long semilla) {

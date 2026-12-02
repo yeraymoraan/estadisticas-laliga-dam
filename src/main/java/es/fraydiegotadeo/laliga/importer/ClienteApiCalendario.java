@@ -127,6 +127,16 @@ public final class ClienteApiCalendario {
     }
 
     /**
+     * Igual que jornadasTemporada, pero de una temporada pasada. El plan gratuito solo da las últimas
+     * (en 2026, desde la 2023/24); con una más antigua la API responde 403 y se lanza IOException.
+     *
+     * @param temporada año de inicio (2024 = temporada 2024/25)
+     */
+    public Map<String, Integer> jornadasTemporada(String clave, int temporada) throws IOException {
+        return leerJornadasTemporada(pedir(URL_TEMPORADA + "?season=" + temporada, clave));
+    }
+
+    /**
      * Pide a la API los equipos de la temporada en curso.
      *
      * @return el texto JSON tal cual, para guardarlo en disco y poder leerlo sin conexión (leerClubes)

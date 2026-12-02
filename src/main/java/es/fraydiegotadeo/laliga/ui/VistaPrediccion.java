@@ -13,6 +13,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import javafx.scene.text.TextAlignment;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -172,6 +173,12 @@ public final class VistaPrediccion {
         Label nombreVisitante = new Label(NombresEquipos.completo(prediccion.visitante()));
         nombreLocal.getStyleClass().add("tarjeta-equipo");
         nombreVisitante.getStyleClass().add("tarjeta-equipo");
+        // Los nombres largos ("Deportivo de La Coruña") no caben en media tarjeta y salían cortados con
+        // "...": se dejan partir en dos líneas, pegados al "vs" como el resto de la fila (INC-19)
+        nombreLocal.setWrapText(true);
+        nombreVisitante.setWrapText(true);
+        nombreLocal.setTextAlignment(TextAlignment.RIGHT);
+        nombreVisitante.setTextAlignment(TextAlignment.LEFT);
         HBox local = new HBox(8, nombreLocal, Escudos.icono(prediccion.local(), 26));
         HBox visitante = new HBox(8, Escudos.icono(prediccion.visitante(), 26), nombreVisitante);
         local.setAlignment(Pos.CENTER_RIGHT);

@@ -63,9 +63,10 @@ public final class VistaPartidos {
         tabla.setPlaceholder(new Label("Cargando partidos..."));
         Tablas.ajustarAlAncho(tabla);
 
-        Label aviso = new Label("En la temporada en curso la jornada es la oficial (football-data.org). En las "
-                + "demás se calcula con los partidos que lleva cada equipo: un aplazado sale en la jornada en la que se jugó.");
+        Label aviso = new Label("Desde la 2023/24 la jornada es la oficial (football-data.org). En las temporadas "
+                + "anteriores se calcula con los partidos que lleva cada equipo: un aplazado sale en la jornada en la que se jugó.");
         aviso.getStyleClass().add("texto-suave");
+        aviso.setWrapText(true);
 
         raiz = new VBox(12, crearBarra(), crearFiltros(), tabla, aviso);
         VBox.setVgrow(tabla, Priority.ALWAYS);

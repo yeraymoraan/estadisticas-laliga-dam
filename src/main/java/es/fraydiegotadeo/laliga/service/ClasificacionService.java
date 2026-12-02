@@ -49,6 +49,8 @@ public final class ClasificacionService {
      * Zona de la clasificación según el puesto. Es un enum: un tipo con un número fijo de valores.
      * Reparto habitual de LaLiga: 1-4 Champions, 5 Europa League, 6 Conference League y los 3
      * últimos descienden. Puede variar un poco cada año según quién gane la Copa del Rey.
+     * Solo vale para la temporada en curso: en las pasadas el reparto era otro, así que la pantalla
+     * Clasificación no colorea las zonas de esas temporadas (INC-15).
      */
     public enum Zona {
         CHAMPIONS, EUROPA_LEAGUE, CONFERENCE_LEAGUE, NINGUNA, DESCENSO

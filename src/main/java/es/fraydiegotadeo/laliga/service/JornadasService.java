@@ -17,7 +17,7 @@ import java.util.Map;
  * Ejemplo: si el local lleva 12 partidos y el visitante 12, el partido es de la jornada 13.
  *
  * LIMITACIÓN del cálculo: un partido aplazado o adelantado queda en la jornada en la que se jugó.
- * Con la jornada oficial no pasa (solo se guarda para la temporada en curso).
+ * Con la jornada oficial no pasa (se guarda desde la 2023/24, lo que da el plan gratuito de la API).
  */
 public final class JornadasService {
 
