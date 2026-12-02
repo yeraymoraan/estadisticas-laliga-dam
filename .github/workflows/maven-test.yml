@@ -2,7 +2,8 @@ name: Pruebas Java / Maven
 
 on:
   push:
-    branches: [main, "feature/**"]
+    # Las ramas del proyecto se llaman feat/..., fix/... y docs/... (con "feature/**" no se probaban)
+    branches: [main, "feat/**", "fix/**", "docs/**"]
   pull_request:
     branches: [main]
 

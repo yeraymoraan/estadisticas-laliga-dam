@@ -17,12 +17,15 @@
     -color-tarjeta: #ffffff;
     -color-borde: #e5e7eb;
     -color-texto: #111827;
-    -color-texto-suave: #6b7280;
+    /* Los colores de texto cumplen el contraste mínimo de WCAG 2.1 AA (4,5:1) sobre su fondo (INC-23).
+       Con #6b7280 el texto suave se quedaba en 4,48:1 sobre el fondo gris */
+    -color-texto-suave: #5f6673;
 
-    /* Zonas de la clasificación */
+    /* Zonas de la clasificación. Europa y Conference eran #f97316 y #10b981: el número blanco
+       encima solo tenía 2,8:1 y 2,5:1; con estos tonos más oscuros tiene 5,2:1 y 5,5:1 */
     -color-champions: #2563eb;
-    -color-europa: #f97316;
-    -color-conference: #10b981;
+    -color-europa: #c2410c;
+    -color-conference: #047857;
     -color-descenso: #dc2626;
 
     -fx-font-family: "Segoe UI";
@@ -52,7 +55,8 @@
 }
 
 .logo-sub {
-    -fx-text-fill: #64748b;
+    /* #64748b sobre el menú oscuro daba 3,75:1; este gris claro da 6,96:1 */
+    -fx-text-fill: #94a3b8;
     -fx-font-size: 12px;
     -fx-padding: 0 0 22 0;
 }
