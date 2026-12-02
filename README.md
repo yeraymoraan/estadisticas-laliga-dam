@@ -158,6 +158,9 @@ necesitan base de datos. Se pasan con botón derecho sobre `src/test/java` → R
 
 ## Más información
 
+- [Manual de instalación](docs/manuales/MANUAL_INSTALACION.md), paso a paso desde el ZIP.
+- [Manual de usuario](docs/manuales/MANUAL_USUARIO.md), con capturas de cada pantalla.
+
 El repositorio con todo el historial de cambios y la documentación está en
 https://github.com/yeraymoraan/estadisticas-laliga-dam
 
