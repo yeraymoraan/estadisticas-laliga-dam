@@ -21,6 +21,7 @@ import javafx.scene.control.TableView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 import java.util.ArrayList;
@@ -66,6 +67,8 @@ public final class VistaEquipos {
     private final NumberAxis ejePartidos = new NumberAxis();
     private final NumberAxis ejePuntos = new NumberAxis();
     private final LineChart<Number, Number> grafico = new LineChart<>(ejePartidos, ejePuntos);
+    /** Se ve en lugar del gráfico cuando el equipo no jugó esa temporada (no hay puntos que dibujar). */
+    private final Label sinGrafico = new Label("Sin partidos en esta temporada");
     private final TableView<EstadisticasEquipoService.Fila> tablaMedias = new TableView<>();
     private final TableView<PartidoVista> tablaPartidos = new TableView<>();
     private final ScrollPane raiz;
@@ -88,7 +91,8 @@ public final class VistaEquipos {
         aviso.setWrapText(true);
 
         // Gráfico y medias uno al lado del otro, cada uno con la mitad del ancho
-        VBox cajaGrafico = tarjeta("PUNTOS PARTIDO A PARTIDO", grafico);
+        // StackPane pone el gráfico y el aviso uno encima del otro; solo se ve uno de los dos
+        VBox cajaGrafico = tarjeta("PUNTOS PARTIDO A PARTIDO", new StackPane(grafico, sinGrafico));
         VBox cajaMedias = tarjeta("MEDIAS POR PARTIDO", tablaMedias);
         // El gráfico ocupa el ancho que sobre; la tabla de medias necesita al menos 600 px para no cortar los números
         HBox.setHgrow(cajaGrafico, Priority.ALWAYS);
@@ -137,6 +141,7 @@ public final class VistaEquipos {
         grafico.setLegendVisible(false);
         grafico.setAnimated(false);
         grafico.setPrefHeight(320);
+        sinGrafico.setVisible(false);
     }
 
     private void prepararTablaMedias() {
@@ -287,6 +292,9 @@ public final class VistaEquipos {
             tablaMedias.setItems(FXCollections.observableArrayList(EstadisticasEquipoService.medias(partidos, equipo)));
         }
 
+        // Sin partidos el gráfico solo enseñaba unos ejes vacíos: se cambia por el aviso
+        grafico.setVisible(resumen.jugados() > 0);
+        sinGrafico.setVisible(resumen.jugados() == 0);
         mostrarGrafico(EstadisticasEquipoService.evolucionPuntos(partidos, equipo));
         tablaPartidos.setItems(FXCollections.observableArrayList(EstadisticasEquipoService.partidosDe(partidos, equipo)));
     }
