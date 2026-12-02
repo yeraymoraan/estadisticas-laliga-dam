@@ -204,7 +204,7 @@ Se entrega como una carpeta creada con `jpackage`, la herramienta del JDK que em
 | JUnit | 5.11.4 | Pruebas automáticas |
 | IntelliJ IDEA | 2026.3 | Entorno de desarrollo |
 | Git y GitHub | — | Control de versiones y repositorio |
-| GitHub Actions | — | Pasar las pruebas en cada subida a `main` |
+| GitHub Actions | — | Pasar las pruebas en cada subida a GitHub |
 | jpackage | JDK 21 | Crear el ejecutable de Windows |
 | Mermaid | 10.9.1 | Diagramas escritos en texto |
 | Claude Code (Anthropic) | — | Asistente de inteligencia artificial (ver más abajo) |
@@ -234,14 +234,15 @@ En el proyecto se ha usado el asistente **Claude Code**, de Anthropic, como herr
 - Generación y revisión de código, pruebas JUnit y scripts.
 - Búsqueda de la causa de los fallos registrados en las incidencias.
 - Borradores de la documentación (README, manuales, diagramas, necesidades del sector y esta memoria).
+- Preparación de los mensajes de commit y de las fusiones de ramas, que el alumno aprobaba antes de subirlas.
 
-El alumno ha decidido el alcance y las funcionalidades, ha revisado y probado los cambios en la aplicación y ha pedido correcciones cuando algo no funcionaba como esperaba. Cada cambio se explicó para poder defenderlo: por eso el código está escrito de forma sencilla y comentado en español. Los datos, las pruebas y las capturas de esta memoria son reales.
+Las reglas de trabajo con el asistente están escritas en el archivo `CLAUDE.md` del repositorio. El alumno ha decidido el alcance y las funcionalidades, ha revisado y probado los cambios en la aplicación y ha pedido correcciones cuando algo no funcionaba como esperaba. Cada cambio se explicó para poder defenderlo: por eso el código está escrito de forma sencilla y comentado en español. Los datos, las pruebas y las capturas de esta memoria son reales.
 
 ## Pruebas
 
 ### Pruebas de unidad
 
-Hay **72 pruebas JUnit** en 18 clases. Todas pasan (2 de diciembre de 2026) y se ejecutan solas en GitHub Actions al subir cambios a `main`.
+Hay **72 pruebas JUnit** en 18 clases. Todas pasan (2 de diciembre de 2026) y se ejecutan solas en GitHub Actions cada vez que se suben cambios a `main` o a una rama `feat/`, `fix/` o `docs/`.
 
 | Clase de prueba | Pruebas | Qué comprueba |
 |---|---|---|

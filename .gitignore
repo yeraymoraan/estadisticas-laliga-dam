@@ -32,3 +32,6 @@ laliga.properties
 # Memoria y archivos de entrega generados (docs\memoria\generar_memoria.ps1)
 entrega/
 *.docx
+
+# Documentos del centro (rúbrica en Excel): se usan en local, no son del proyecto
+*.xlsx
