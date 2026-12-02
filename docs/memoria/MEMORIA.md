@@ -293,7 +293,7 @@ La simulación se validó igual: desde el 1 de octubre de 2025, con 70 partidos 
 
 # Planificación del desarrollo y puesta en marcha del proyecto
 
-Las fechas salen del historial de Git (101 commits en `main` a 2 de diciembre de 2026).
+Las fechas salen del historial de Git (más de 100 commits en `main`).
 
 | Fase | Fechas | Tareas | Hito |
 |---|---|---|---|
