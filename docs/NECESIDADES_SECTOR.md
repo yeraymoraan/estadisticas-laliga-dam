@@ -1,130 +1,127 @@
 # Necesidades del sector productivo y de la organización de la empresa
 
-> **Borrador para la memoria (2/12/2026).** Preparado con ayuda de IA a partir de las fuentes citadas al final,
-> consultadas el 2/12/2026. Antes de pasarlo a la plantilla, Yeray lo revisa y lo reescribe con sus palabras.
-> Las cifras de las fuentes se copian tal cual; donde las fuentes no coinciden, se dice.
+## 1. El sector: los datos en el fútbol
 
-## 1. El sector: análisis de datos en el fútbol
+LaLiga Stats entra dentro del **análisis de datos deportivos** (en inglés, *sports analytics*). Son empresas que
+recogen los datos de los partidos, los ordenan y los convierten en estadísticas, predicciones o programas para clubes,
+medios de comunicación y aficionados.
 
-LaLiga Stats pertenece al sector del **análisis de datos deportivos** (*sports analytics*): empresas que recogen
-datos de los partidos, los procesan y los convierten en estadísticas, predicciones o herramientas para clubes,
-medios y aficionados.
+Es un sector que está creciendo, aunque cada consultora da una cifra distinta:
 
-Es un sector en crecimiento, aunque las estimaciones de tamaño varían mucho según la consultora:
+- MarketsandMarkets dice que el mercado mundial movió 2.290 millones de dólares en 2025 y que llegará a 5.190 millones
+  en 2031 [1].
+- Technavio dice que solo el fútbol movió 1.470 millones de dólares en 2024 y que es el deporte que más empuja el
+  mercado, porque se sigue en todo el mundo y porque los clubes cada vez fichan más mirando datos [2].
 
-- MarketsandMarkets calcula un mercado mundial de 2.290 millones de dólares en 2025 y prevé 5.190 millones en 2031 [1].
-- Technavio sitúa solo el segmento del fútbol en 1.470 millones de dólares en 2024 y lo señala como el deporte que más
-  tira del mercado, por su alcance mundial y por el fichaje basado en datos [2].
+Las cifras no coinciden, así que no sirven para saber el tamaño exacto. Lo que sí dejan claro es que cada vez se usan
+más datos en el deporte.
 
-Estas cifras no coinciden entre sí, por lo que solo sirven como indicación de la tendencia: el uso de datos en el
-deporte crece.
+Además, el fútbol tiene mucho público en España. Según un estudio de LaLiga de enero de 2026, el 87 % de los
+aficionados ve partidos en casa por lo menos una vez al mes [3]. En la temporada 2025/26, entre Primera y Segunda
+División fueron 17.535.164 espectadores a los estadios [4].
 
-El interés del público también es alto. Según un estudio de la propia LaLiga (enero de 2026), el 87 % de los
-aficionados españoles ve partidos en casa al menos una vez al mes [3], y en la temporada 2025/26 Primera y Segunda
-División sumaron 17.535.164 espectadores en los estadios [4].
+## 2. Tipos de empresas relacionadas con el proyecto
 
-## 2. Clasificación de las empresas relacionadas
-
-| Tipo de empresa | Ejemplos | Servicios que ofrecen | Clientes |
+| Tipo de empresa | Ejemplos | Qué hacen | Para quién |
 |---|---|---|---|
-| Liga y su división tecnológica | LaLiga Tech | Mediacoach (desde la temporada 2010/11; desde julio de 2025, Sportian Performance): vídeo y datos de cada partido para los cuerpos técnicos de Primera y Segunda [5][6]. Beyond Stats: portal gratuito de estadísticas avanzadas para aficionados y medios, hecho con Microsoft Azure, con más de 3,5 millones de datos por partido [7] | Clubes, medios, aficionados |
-| Proveedores de datos | Opta; Football-Data.co.uk y football-data.org (usados en este proyecto) | Datos de eventos de partido (goles, remates, tarjetas…), calendarios y resultados, en archivos o mediante API. LaLiga Fantasy puntúa a los jugadores con datos de Opta [8] | Medios, juegos, desarrolladores |
-| Consultoras y *startups* de *scouting* | Driblab (Madrid, fundada en 2017) | Plataforma de análisis de jugadores (driblabPRO, con más de 200.000 jugadores y 180 competiciones) y consultoría. Tiene un acuerdo con la RFEF para formación [9][10] | Clubes, federaciones |
-| Clubes de fútbol | Departamentos de análisis (por ejemplo, UD Las Palmas o Deportivo Alavés) | Análisis de rivales y del propio equipo con los datos de la liga [7] | Uso interno |
-| Medios y juegos *fantasy* | Biwenger (ligado a Diario AS), LaLiga Fantasy | Estadísticas para el aficionado y juegos de gestión de equipos basados en datos reales [8] | Aficionados |
+| La liga y su parte tecnológica | LaLiga Tech | Mediacoach, que existe desde la temporada 2010/11 y desde julio de 2025 se llama Sportian Performance: vídeo y datos de cada partido para los entrenadores y analistas de los equipos de Primera y Segunda [5][6]. Beyond Stats: una web gratis con estadísticas avanzadas, hecha con Microsoft Azure, que saca más de 3,5 millones de datos de cada partido [7] | Clubes, medios y aficionados |
+| Proveedores de datos | Opta; Football-Data.co.uk y football-data.org (los que usa este proyecto) | Venden o dan los datos de los partidos (goles, remates, tarjetas…), los calendarios y los resultados, en archivos o con una API. Por ejemplo, LaLiga Fantasy puntúa a los jugadores con los datos de Opta [8] | Medios, juegos y programadores |
+| Empresas de búsqueda de jugadores (*scouting*) | Driblab, de Madrid, creada en 2017 | Una plataforma para analizar jugadores (driblabPRO, con más de 200.000 jugadores y 180 competiciones) y asesoramiento a clubes. Tiene un acuerdo con la Federación Española de Fútbol para cursos de formación [9][10] | Clubes y federaciones |
+| Clubes de fútbol | Departamentos de análisis, como los de la UD Las Palmas o el Deportivo Alavés | Estudian al rival y a su propio equipo con los datos que les da la liga [7] | El propio club |
+| Medios y juegos *fantasy* | Biwenger (del Diario AS) y LaLiga Fantasy | Estadísticas para el aficionado y juegos en los que cada uno hace su equipo con jugadores reales [8] | Aficionados |
 
-### Organización habitual
+### Cómo se organiza una empresa así
 
-En una empresa pequeña de software de datos deportivos suelen existir estas áreas (estructura típica, no la de una
-empresa concreta):
+Una empresa pequeña que hace programas de datos deportivos suele tener estas partes. Es la organización típica, no la
+de una empresa en concreto:
 
-- **Dirección y producto:** decide qué se construye y para qué cliente.
-- **Ingeniería de datos:** obtiene los datos de los proveedores, los limpia y los guarda en una base de datos.
-- **Análisis y modelos:** crea las métricas y los modelos de predicción.
-- **Desarrollo de aplicaciones:** hace las aplicaciones de escritorio, web o móvil que usa el cliente. Es el puesto
-  que corresponde al perfil de Desarrollo de Aplicaciones Multiplataforma.
-- **Comercial y atención al cliente.**
+- **Dirección y producto:** decide qué programa se hace y para qué cliente.
+- **Datos:** consigue los datos de los proveedores, los limpia y los guarda en una base de datos.
+- **Análisis:** crea las estadísticas y los modelos que predicen resultados.
+- **Desarrollo:** programa las aplicaciones de escritorio, web o móvil que usa el cliente. Es el trabajo que
+  corresponde a un técnico de Desarrollo de Aplicaciones Multiplataforma.
+- **Ventas y atención al cliente.**
 
-### Necesidades más demandadas
+### Qué necesitan estas empresas
 
-- Juntar datos de **varias fuentes** (resultados, calendario, escudos) y mantenerlos **actualizados**.
-- Mostrar los datos de forma **clara**, con tablas y gráficos que entienda alguien que no es experto.
-- **Predicciones explicables**: que el usuario sepa de dónde sale cada probabilidad.
-- **Fiabilidad de los datos**: distinguir un dato que falta de un cero.
+- Juntar datos que vienen de **sitios distintos** (resultados, calendario, escudos) y tenerlos **al día**.
+- Enseñar los datos de forma **clara**, con tablas y gráficos que entienda cualquiera, no solo un experto.
+- **Predicciones que se puedan explicar**: que el usuario sepa de dónde sale cada porcentaje.
+- **Datos fiables**: no confundir un dato que no existe con un cero.
 
-## 3. Oportunidades de negocio y características del proyecto
+## 3. Oportunidades de negocio y qué tiene que tener el proyecto
 
-Las herramientas profesionales, como Mediacoach, están reservadas a los clubes [5]. Los portales gratuitos, como
-Beyond Stats, son páginas web con el análisis de cada jornada [7]. Queda un hueco para una herramienta de escritorio
-**sencilla, gratuita y basada en datos abiertos**, que reúna todo el histórico desde la 1993/94, funcione sin conexión
-y además prediga y simule. Estaría dirigida a:
+Las herramientas profesionales, como Mediacoach, solo las pueden usar los clubes [5]. Las gratuitas, como Beyond
+Stats, son páginas web con el análisis de cada jornada [7]. Falta un programa de escritorio **sencillo, gratis y con
+datos abiertos**, que tenga todas las temporadas desde la 1993/94, funcione sin internet y además prediga partidos y
+simule cómo acaba la liga. Lo podrían usar:
 
-- aficionados y jugadores de ligas *fantasy* que quieren estadísticas y predicciones;
-- medios pequeños o blogs que necesitan datos históricos sin pagar a un proveedor;
-- docencia: ejemplo de cómo aplicar estadística (Poisson, Monte Carlo) a datos reales.
+- aficionados y gente que juega a ligas *fantasy* y quiere estadísticas y predicciones;
+- medios pequeños o blogs que necesitan datos de otras temporadas sin pagar a un proveedor;
+- profesores y alumnos, como ejemplo de cómo se aplica la estadística (Poisson y Monte Carlo) a datos reales.
 
-De esas necesidades salen las características de LaLiga Stats:
+De estas necesidades salen las características de LaLiga Stats:
 
-| Necesidad | Cómo la cubre LaLiga Stats |
+| Necesidad | Cómo la resuelve LaLiga Stats |
 |---|---|
-| Datos de varias fuentes y actualizados | Descarga automática de los CSV de Football-Data.co.uk desde la 1993/94 y de la API REST de football-data.org |
-| Uso sin conexión | Los datos se guardan en MySQL; sin internet funciona con lo guardado |
-| Visualización clara | Interfaz JavaFX con tablas, escudos, gráfico de puntos y colores por zona |
-| Predicciones explicables | Modelo de Poisson y simulación de Monte Carlo documentados, que solo usan partidos anteriores a cada fecha |
-| Fiabilidad de los datos | Un dato que no existe se guarda como `NULL` y se muestra «N/D», nunca 0 |
+| Datos de varios sitios y al día | Descarga sola los CSV de Football-Data.co.uk desde la 1993/94 y consulta la API REST de football-data.org |
+| Funcionar sin internet | Guarda los datos en MySQL; sin conexión sigue funcionando con lo guardado |
+| Datos claros | Interfaz en JavaFX con tablas, escudos, un gráfico de puntos y colores para cada zona de la clasificación |
+| Predicciones que se puedan explicar | Modelo de Poisson y simulación de Monte Carlo explicados en la documentación; solo usan partidos jugados antes de cada fecha |
+| Datos fiables | Si un dato no existe se guarda como `NULL` y sale «N/D», nunca un 0 |
 
-**Limitaciones para un uso comercial:**
+**Lo que habría que resolver para venderlo:**
 
-- **Condiciones de los proveedores.** Antes de vender la aplicación habría que revisar las condiciones de uso de los
-  proveedores de datos. Las de football-data.org remiten a su página de precios para los límites de cada plan [11].
+- **Condiciones de los proveedores.** Habría que revisar qué permiten los proveedores de datos. Las condiciones de
+  football-data.org mandan a su página de precios para ver los límites de cada plan [11].
 - **Escudos.** Son marcas de los clubes; por eso no se suben al repositorio.
-- **Apuestas.** El proyecto no está pensado para ellas: las predicciones son estimaciones estadísticas.
+- **Apuestas.** El programa no está pensado para apostar: las predicciones son solo estimaciones.
 
 ## 4. Obligaciones fiscales, laborales y de prevención, y ayudas
 
-Si el proyecto se convirtiera en una actividad económica en España, habría que tener en cuenta lo siguiente.
+Si LaLiga Stats se convirtiera en un negocio en España, habría que cumplir con lo siguiente.
 
-### Forma jurídica
+### Cómo darse de alta
 
-- **Trabajador autónomo:** alta en Hacienda y en el Régimen Especial de Trabajadores Autónomos. Desde 2023 la cuota
-  depende de los rendimientos netos (15 tramos); en 2026 sigue la **tarifa plana de 80 € al mes** durante los primeros
-  12 meses [12].
-- **Sociedad limitada:** desde la Ley 18/2022, de creación y crecimiento de empresas, se puede constituir con un
-  capital mínimo de 1 € [13].
+- **Como autónomo:** alta en Hacienda y en la Seguridad Social (Régimen Especial de Trabajadores Autónomos). Desde
+  2023 se paga según lo que se gana (hay 15 tramos), y en 2026 sigue la **tarifa plana de 80 € al mes** durante los
+  primeros 12 meses [12].
+- **Como sociedad limitada:** desde la Ley 18/2022, de creación y crecimiento de empresas, se puede crear con solo
+  1 € de capital [13].
 
-### Obligaciones fiscales
+### Impuestos
 
-- **IVA** en las ventas de licencias o servicios (tipo general del 21 %).
+- **IVA** al vender licencias o servicios (el tipo general es el 21 %).
 - **IRPF** si se trabaja como autónomo, o **Impuesto sobre Sociedades** si se crea una sociedad.
 
-### Obligaciones laborales
+### Si se contrata a alguien
 
-- Si se contrata a personal, el convenio de referencia es el **XIX Convenio colectivo estatal de empresas de
-  consultoría, tecnologías de la información y estudios de mercado y de la opinión pública** (BOE de 16 de abril de
-  2025), vigente de 2025 a 2027 [14].
-- El teletrabajo, muy habitual en el desarrollo de software, se regula en la Ley 10/2021, de trabajo a distancia.
+- El convenio que se aplica es el **XIX Convenio colectivo estatal de empresas de consultoría, tecnologías de la
+  información y estudios de mercado y de la opinión pública**, publicado en el BOE el 16 de abril de 2025 y vigente de
+  2025 a 2027 [14]. Fija, entre otras cosas, los sueldos mínimos.
+- El teletrabajo, que es muy normal entre programadores, está regulado por la Ley 10/2021, de trabajo a distancia.
 
 ### Prevención de riesgos laborales
 
 - Se aplica la **Ley 31/1995, de Prevención de Riesgos Laborales**.
-- Para el trabajo con ordenadores, el **Real Decreto 488/1997** sobre pantallas de visualización obliga a la empresa a
-  formar e informar a los trabajadores y a vigilar su salud [15]. El INSST ofrece una guía técnica y un test para
-  evaluar el puesto [16].
-- Los riesgos principales del puesto son la fatiga visual, las posturas forzadas y el estrés.
+- Para trabajar con ordenador está el **Real Decreto 488/1997**, sobre pantallas de visualización. Obliga a la empresa
+  a formar e informar a los trabajadores y a vigilar su salud [15]. El INSST tiene una guía y un test para comprobar si
+  el puesto de trabajo está bien [16].
+- Los riesgos principales de este trabajo son el cansancio de la vista, las malas posturas y el estrés.
 
 ### Protección de datos
 
-LaLiga Stats no guarda datos personales de sus usuarios: solo resultados y estadísticas públicas de partidos. Si en
-el futuro hubiera cuentas de usuario, se aplicaría el Reglamento General de Protección de Datos.
+LaLiga Stats no guarda datos personales de nadie: solo resultados y estadísticas de partidos, que son públicos. Si más
+adelante tuviera cuentas de usuario, habría que cumplir el Reglamento General de Protección de Datos.
 
-### Ayudas y subvenciones
+### Ayudas
 
-- **Tarifa plana de autónomos** (ver arriba).
-- **Kit Digital:** programa público de ayudas para digitalizar pymes y autónomos. A fecha de consulta no consta una
-  convocatoria abierta en 2026: la Orden TDF/39/2026 permite convocar nuevas ayudas, pero a finales de agosto de 2026
+- La **tarifa plana de autónomos** (explicada arriba).
+- El **Kit Digital**, ayudas del Gobierno para que pymes y autónomos se digitalicen. Cuando se consultó no había una
+  convocatoria abierta en 2026: la Orden TDF/39/2026 permite sacar nuevas ayudas, pero a finales de agosto de 2026
   todavía faltaba la resolución que las abriera [17].
-- Otras líneas para emprendedores, como los préstamos de ENISA. Hay que comprobar sus convocatorias en el momento de
-  solicitarlas.
+- Otras ayudas para emprendedores, como los préstamos de ENISA. Habría que mirar si están abiertas en el momento de
+  pedirlas.
 
 ## Fuentes (consultadas el 2/12/2026)
 
