@@ -16,12 +16,13 @@ la pantalla y la temporada que se estaban viendo antes, como el "atrás" del nav
   partido ya se ha jugado, también sale el resultado real y si he acertado o no.
 - **Simulación**: juega 10.000 veces los partidos que quedan de la temporada y dice con cuántos puntos terminaría
   cada equipo y qué probabilidad tiene de quedar campeón, entrar en Champions o bajar a Segunda.
-- **Clasificación**: la tabla de la temporada que elijas, con colores para los puestos de Champions, Europa League,
-  Conference League y descenso.
-- **Partidos**: todos los partidos de una temporada, separados por jornadas, con sus estadísticas. Se pueden
+- **Clasificación**: la tabla de la temporada que elijas. En la temporada en curso salen con colores los puestos de
+  Champions, Europa League, Conference League y descenso; en las pasadas no, porque el reparto de plazas era otro.
+- **Partidos**: todos los partidos de una temporada, separados por jornadas (desde la 2023/24, la jornada oficial;
+  antes, calculada con los partidos que lleva cada equipo), con sus estadísticas. Se pueden
   filtrar por equipo, por campo (solo en casa o solo fuera) y por fechas (desde / hasta); "Quitar filtros"
   vuelve a la vista por jornadas.
-- **Equipos**: la ficha de un equipo en la temporada: escudo, año de fundación, estadio y colores (de los equipos
+- **Equipos**: la ficha de un equipo en la temporada: escudo, año de fundación, estadio actual y colores (de los equipos
   que han estado en Primera desde la 2023/24), balance (puntos, victorias, empates, derrotas y sus últimos 5 resultados), un gráfico con los puntos
   acumulados partido a partido, sus medias por partido de goles, remates, córners, tarjetas y faltas en casa, fuera y
   en total (con cuántos partidos se ha calculado cada una) y la lista de sus partidos.
