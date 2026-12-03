@@ -6,15 +6,16 @@ LaLiga Stats entra dentro del **análisis de datos deportivos** (en inglés, *sp
 recogen los datos de los partidos, los ordenan y los convierten en estadísticas, predicciones o programas para clubes,
 medios de comunicación y aficionados.
 
-Es un sector que está creciendo, aunque cada consultora da una cifra distinta:
+Es un sector que está creciendo. Dos consultoras dan estas cifras:
 
-- MarketsandMarkets dice que el mercado mundial movió 2.290 millones de dólares en 2025 y que llegará a 5.190 millones
-  en 2031 [1].
+- MarketsandMarkets dice que el mercado mundial de todos los deportes movió 2.290 millones de dólares en 2025 y que
+  llegará a 5.190 millones en 2031 [1].
 - Technavio dice que solo el fútbol movió 1.470 millones de dólares en 2024 y que es el deporte que más empuja el
   mercado, porque se sigue en todo el mundo y porque los clubes cada vez fichan más mirando datos [2].
 
-Las cifras no coinciden, así que no sirven para saber el tamaño exacto. Lo que sí dejan claro es que cada vez se usan
-más datos en el deporte.
+Las dos cifras no se pueden comparar: son de años distintos, una es de todos los deportes y la otra solo del fútbol, y
+cada consultora calcula el mercado a su manera. No sirven para saber el tamaño exacto, pero las dos dicen lo mismo: cada
+vez se usan más datos en el deporte y el fútbol es una parte importante.
 
 Además, el fútbol tiene mucho público en España. Según un estudio de LaLiga de enero de 2026, el 87 % de los
 aficionados ve partidos en casa por lo menos una vez al mes [3]. En la temporada 2025/26, entre Primera y Segunda
