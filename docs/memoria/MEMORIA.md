@@ -289,7 +289,7 @@ La simulación se validó igual: desde el 1 de octubre de 2025, con 70 partidos 
 
 ### Pruebas alfa y beta
 
-- **Alfa:** el alumno ha usado la aplicación real (desde IntelliJ y desde el ejecutable) en cada funcionalidad, con capturas. Así se encontraron muchas de las 27 incidencias registradas, por ejemplo la columna de la jornada cortada (INC-21), la próxima jornada con solo dos partidos (INC-22) o el foco del teclado que no se veía (INC-24).
+- **Alfa:** el alumno ha usado la aplicación real (desde IntelliJ y desde el ejecutable) en cada funcionalidad, con capturas. Así se encontraron muchas de las 28 incidencias registradas, por ejemplo la columna de la jornada cortada (INC-21), la próxima jornada con solo dos partidos (INC-22) o el foco del teclado que no se veía (INC-24).
 - **Beta:** pendiente a fecha de esta memoria. Consiste en instalar el ZIP en otro ordenador siguiendo solo el manual de instalación.
 
 # Planificación del desarrollo y puesta en marcha del proyecto
@@ -328,7 +328,7 @@ Dependencias principales: la predicción necesitaba antes el histórico en MySQL
 | Predicción de la próxima jornada | Terminado | 1-X-2, marcador, goles, córners, tarjetas, remates y faltas |
 | Simulación del final de la liga | Terminado | 10.000 temporadas simuladas |
 | Datos ausentes como «N/D» | Terminado | Se guardan como `NULL` |
-| Predicciones presentadas como estimaciones | Terminado | Avisos en las pantallas |
+| Predicciones presentadas como estimaciones | Terminado | Aviso en Próxima jornada: «estimaciones estadísticas, no resultados seguros» |
 | Jornada oficial de todas las temporadas | Parcial | Solo desde la 2023/24: el plan gratuito de la API no da las anteriores (INC-17) |
 | CRUD de equipos y partidos | Descartado | Solo datos reales (30/11/2026) |
 | Prueba en otro ordenador | Pendiente | Prueba beta |
@@ -339,7 +339,7 @@ Tabla: Cumplimiento de los objetivos
 
 - Pruebas automáticas: 72, todas correctas.
 - Backtesting: el modelo acierta entre el 51,1 % y el 53,4 %, y mejora a la referencia en aciertos y en Brier score en las cinco temporadas.
-- Incidencias: 27 registradas; 26 resueltas y 1 parcial.
+- Incidencias: 28 registradas; 27 resueltas y 1 parcial.
 - Accesibilidad: las 17 parejas de colores de texto y fondo cumplen el contraste WCAG 2.1 AA, y el foco del teclado se ve en todos los controles.
 - Historial: ramas por funcionalidad fusionadas con `--no-ff` y `main` siempre estable.
 
