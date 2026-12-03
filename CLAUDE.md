@@ -1,59 +1,44 @@
 # Instrucciones de colaboración — LaLiga Stats (TFC DAM)
 
 Proyecto individual de Yeray Morán Martín (CFGS DAM, IES Fray Diego Tadeo González, curso 2026-27).
-Entrega: **4 de diciembre de 2026**. Defensa: **10 u 11 de diciembre de 2026**.
+Entrega: 4 de diciembre de 2026. Defensa: 10 u 11 de diciembre de 2026.
 
-## Reglas de trabajo
+## Forma de trabajo
 
-- Responder siempre en español, explicando cada cambio para que el alumno pueda defenderlo sin ayuda.
-- Rutina por funcionalidad: QUÉ VAMOS A HACER · POR QUÉ · ARCHIVOS · QUÉ NECESITO ENTENDER → cambios →
-  QUÉ HAS CAMBIADO · CÓMO FUNCIONA · CÓMO LO PRUEBO EN INTELLIJ · CÓMO LO GUARDAMOS EN GIT · QUÉ HEMOS CONSEGUIDO · QUÉ QUEDA PENDIENTE.
-- Reproducir un problema antes de corregirlo. No dar nada por terminado sin ejecutarlo.
-- No inventar datos, pruebas, capturas ni resultados. Estadística ausente = `NULL` = "N/D", nunca 0.
-- Predicciones: solo con datos anteriores a la fecha del partido (sin fuga de información futura).
-- La documentación distingue terminado / parcial / pendiente / descartado.
+- Responder en español y explicar cada cambio para que el alumno pueda defenderlo.
+- Por cada funcionalidad: qué se va a hacer y por qué, qué archivos cambian, cómo se prueba y qué queda pendiente.
+- Reproducir un problema antes de corregirlo y no dar nada por terminado sin ejecutarlo.
+- No inventar datos, pruebas, capturas ni resultados. Una estadística que falta es NULL y se muestra «N/D», nunca 0.
+- Las predicciones solo usan datos anteriores a la fecha del partido.
+- La documentación distingue terminado, parcial, pendiente y descartado.
 
-## Estilo de código (importante para la rúbrica y la defensa)
+## Estilo de código
 
-El tutor ha advertido sobre el uso excesivo de IA, y la rúbrica pone un **0 automático** si el alumno no puede
-explicar el código generado con IA. Por eso el código debe ser el que escribiría un estudiante de DAM que lo entiende:
+El alumno tiene que poder explicar todo el código en la defensa, así que:
 
-- Comentarios en español: Javadoc en cada clase y método público (qué hace, qué recibe, qué devuelve) y
-  comentarios de bloque explicando el *porqué* de las partes no evidentes. No comentar líneas triviales.
-- Construcciones vistas en el ciclo: clases, `if`/`for`, colecciones, excepciones, JDBC con `PreparedStatement`.
-  Se pueden usar `record`, lambdas y streams sencillos, pero explicándolos en un comentario la primera vez.
-- Una instrucción por línea, llaves siempre, métodos cortos con nombres descriptivos en español.
-- Nada de trucos "inteligentes" ni librerías extra si se puede hacer con lo visto en clase.
-- Tras cada cambio, explicar el código al alumno y proponerle una pregunta de comprobación.
-- El uso de IA se declara en la memoria (no ocultarlo): lo que se evalúa es que el alumno lo entienda.
+- Comentarios en español: Javadoc en cada clase y método público y comentarios del porqué en lo que no sea evidente.
+- Lo visto en el ciclo: clases, if/for, colecciones, excepciones y JDBC con PreparedStatement. Records, lambdas y
+  streams sencillos, explicados la primera vez.
+- Una instrucción por línea, llaves siempre, métodos cortos con nombres en español y sin librerías innecesarias.
+- Después de cada cambio, explicar el código y proponer una pregunta de comprobación.
 
 ## Git
 
-- `main` debe estar siempre estable. Cada funcionalidad en una rama (`feat/...`, `fix/...`, `docs/...`, `chore/...`)
-  que se fusiona en `main` con `git merge --no-ff` cuando sus pruebas pasan.
-- Commits convencionales en español: `feat:`, `fix:`, `test:`, `docs:`, `chore:`, `refactor:`.
-- Claude prepara los commits y el push a petición del alumno, sin línea de atribución; el alumno revisa cada cambio.
-  El uso de IA se declara en la memoria del proyecto.
-- Nunca reescribir historial, forzar push ni subir credenciales, `.env` o los CSV de `data/`.
-- Pedir aprobación antes de fusionar, borrar ramas o cualquier acción destructiva.
+- `main` siempre estable. Cada cambio en su rama (`feat/`, `fix/`, `docs/`, `chore/`), fusionada con `--no-ff`
+  cuando pasan las pruebas.
+- Commits convencionales en español. Commits y push solo a petición del alumno, que revisa cada cambio.
+- No reescribir el historial, no forzar el push y no subir credenciales ni los CSV de `data/`.
+- Pedir aprobación antes de fusionar o de cualquier acción destructiva.
+- El uso de IA se declara en la memoria.
 
-## Tecnología
+## Tecnología y arquitectura
 
-Java 21 · JavaFX 21 · Maven (usar `mvnw.cmd`) · MySQL 26.10 · JDBC (Connector/J) · Commons CSV · JUnit 5 · GitHub Actions.
+Java 21 · JavaFX 21 · Maven (`mvnw.cmd`) · MySQL · JDBC · Commons CSV · JUnit 5 · GitHub Actions.
 
-- Ejecutar: configuración **LaLiga App** (clase `Launcher`) o `.\mvnw.cmd javafx:run`.
-- Pruebas: configuración **Tests (mvn clean test)** o `.\mvnw.cmd clean test`.
-- Conexión: variables de entorno `LALIGA_DB_URL`, `LALIGA_DB_USER`, `LALIGA_DB_PASSWORD` (ver `.env.example`).
-
-## Arquitectura
-
-`ui` (JavaFX) → `service` (lógica, cálculos, modelos estadísticos) → `repository` (JDBC, SQL parametrizado) → MySQL.
-`importer` lee CSV de Football-Data (`data/`, ignorado por Git). `model` contiene records inmutables.
-Mantener las clases sencillas y explicables; no añadir patrones complejos sin justificarlo.
+- Ejecutar: configuración **LaLiga App** o `.\mvnw.cmd javafx:run`. Pruebas: `.\mvnw.cmd clean test`.
+- Conexión: variables de entorno `LALIGA_DB_URL`, `LALIGA_DB_USER`, `LALIGA_DB_PASSWORD` o `laliga.properties`.
+- Capas: `ui` → `service` → `repository` → MySQL; `importer` descarga y lee los datos; `model` son records.
 
 ## Documentos clave
 
-- `docs/ESTADO_Y_PLAN.md` — estado real y planificación.
-- `docs/MATRIZ_RUBRICA.md` — cumplimiento de la rúbrica (pesos pendientes de confirmar).
-- `docs/INCIDENCIAS.md` — registro de incidencias con evidencias.
-- `docs/FUENTES_Y_PRUEBAS.md` — fuentes de datos y casos de prueba.
+`docs/ESTADO_Y_PLAN.md` · `docs/MATRIZ_RUBRICA.md` · `docs/INCIDENCIAS.md` · `docs/FUENTES_Y_PRUEBAS.md`
