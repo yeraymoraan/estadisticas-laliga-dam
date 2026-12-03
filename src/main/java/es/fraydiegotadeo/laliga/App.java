@@ -95,7 +95,7 @@ public final class App extends Application {
     }
 
     // Botón Volver: funciona como el "atrás" del navegador
-    private final Button botonVolver = new Button("← Volver");
+    private final Button botonVolver = new Button("Volver");
     /** Pasos anteriores. Funciona como una pila: se añade al final y se vuelve al último. */
     private final List<Paso> historial = new ArrayList<>();
     private ToggleButton pantallaActual;
@@ -219,7 +219,7 @@ public final class App extends Application {
         botonVolver.getStyleClass().add("boton-flecha");
         botonVolver.setDisable(true);
         botonVolver.setOnAction(evento -> volver());
-        // Con la ventana estrecha y un título largo («Simulación de la liga») el botón se encogía a «← V…»
+        // Con la ventana estrecha y un título largo («Simulación de la liga») el botón (entonces «← Volver») se encogía a «← V…»
         // (INC-26). Así nunca es más estrecho que su texto: lo que se recorta es el subtítulo
         botonVolver.setMinWidth(Region.USE_PREF_SIZE);
         selectorTemporada.setMinWidth(Region.USE_PREF_SIZE);
