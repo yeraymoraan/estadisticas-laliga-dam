@@ -27,6 +27,13 @@ Este manual explica cómo instalar y configurar LaLiga Stats en un ordenador con
 2. Menú **File → Open SQL Script…** y elegir el archivo `schema.sql`, que viene dentro de la carpeta de la aplicación.
 3. Pulsar el botón del **rayo** (*Execute*). Se crea la base de datos `laliga_dam` con sus cuatro tablas.
 
+![schema.sql ejecutado en MySQL Workbench](img/inst_03_workbench_schema.png)
+
+*Figura 1. schema.sql ejecutado en MySQL Workbench.*
+
+Abajo, en *Output*, sale una línea por sentencia. En esta captura la base de datos ya existía, por eso cada sentencia
+sale con un aviso amarillo («already exists») y no cambia nada; en un ordenador nuevo salen con el símbolo verde.
+
 ## 4. Crear el usuario de la aplicación
 
 La aplicación no entra en MySQL con `root`, sino con un usuario propio que solo puede leer y escribir datos
@@ -36,6 +43,13 @@ La aplicación no entra en MySQL con `root`, sino con un usuario propio que solo
 CREATE USER 'laliga_app'@'localhost' IDENTIFIED BY 'TU_CLAVE';
 GRANT SELECT, INSERT, UPDATE, DELETE ON laliga_dam.* TO 'laliga_app'@'localhost';
 ```
+
+![Sentencias del usuario de la aplicación en MySQL Workbench](img/inst_04_workbench_usuario.png)
+
+*Figura 2. Sentencias del usuario de la aplicación en MySQL Workbench.*
+
+Las dos sentencias se escriben en una pestaña nueva (**File → New Query Tab**) y se ejecutan con el rayo después de
+cambiar `TU_CLAVE`. La captura está tomada antes de ejecutarlas.
 
 > **Importante:** no dejar `TU_CLAVE` tal cual. Si la contraseña de MySQL no coincide con la que se configura en el
 > paso 6, la aplicación no puede entrar (incidencia INC-06).
@@ -52,7 +66,7 @@ aplicación.
 
 ![Contenido de la carpeta LaLigaStats](img/inst_01_carpeta.png)
 
-*Figura 1. Carpeta de la aplicación recién descomprimida.*
+*Figura 3. Carpeta de la aplicación recién descomprimida.*
 
 | Elemento | Para qué sirve |
 |---|---|
@@ -118,7 +132,7 @@ A partir de ahí, cada vez que se abre solo descarga los partidos nuevos, sin re
 
 | Qué aparece | Causa | Solución |
 |---|---|---|
-| «No se puede acceder a MySQL: Falta el usuario de MySQL…» (figura 2) | No existe `laliga.properties` junto al `.exe` ni la variable `LALIGA_DB_USER` | Hacer el paso 6. Comprobar que el archivo se llama `laliga.properties` y no `laliga.properties.txt` |
+| «No se puede acceder a MySQL: Falta el usuario de MySQL…» (figura 4) | No existe `laliga.properties` junto al `.exe` ni la variable `LALIGA_DB_USER` | Hacer el paso 6. Comprobar que el archivo se llama `laliga.properties` y no `laliga.properties.txt` |
 | «No se puede acceder a MySQL: …» o «No se han podido actualizar los datos: …» seguido de *Access denied for user 'laliga_app'* | La contraseña configurada no es la del usuario de MySQL | Revisar el paso 4 y el paso 6 (que no se haya quedado `TU_CLAVE`) |
 | El mismo aviso seguido de *Unknown database 'laliga_dam'* | No se ejecutó `schema.sql` | Hacer el paso 3 |
 | El mismo aviso con un error de comunicación (*Communications link failure*) | El servicio de MySQL está parado | Abrir **Servicios** de Windows y arrancar el servicio de MySQL |
@@ -127,7 +141,7 @@ A partir de ahí, cada vez que se abre solo descarga los partidos nuevos, sin re
 
 ![Aviso cuando falta la configuración](img/inst_02_error_sin_configurar.png)
 
-*Figura 2. Aviso al abrir la aplicación sin haber configurado la conexión.*
+*Figura 4. Aviso al abrir la aplicación sin haber configurado la conexión.*
 
 ## 9. Desinstalar
 
