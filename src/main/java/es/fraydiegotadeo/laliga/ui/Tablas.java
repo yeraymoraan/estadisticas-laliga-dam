@@ -41,11 +41,20 @@ public final class Tablas {
      */
     public static <T> TableColumn<T, String> agregarColumna(TableView<T> tabla, String nombre,
                                                             Function<T, String> texto, double ancho) {
+        TableColumn<T, String> columna = crearColumna(nombre, texto, ancho);
+        tabla.getColumns().add(columna);
+        return columna;
+    }
+
+    /**
+     * Crea una columna de texto sin añadirla a ninguna tabla. Sirve para meterla dentro de otra columna
+     * (subcolumnas, como "FAVOR" y "CONTRA" dentro de "EN CASA").
+     */
+    public static <T> TableColumn<T, String> crearColumna(String nombre, Function<T, String> texto, double ancho) {
         TableColumn<T, String> columna = new TableColumn<>(nombre);
         // Para cada celda, JavaFX nos da el objeto de esa fila y le aplicamos la función
         columna.setCellValueFactory(celda -> new ReadOnlyStringWrapper(texto.apply(celda.getValue())));
         columna.setPrefWidth(ancho);
-        tabla.getColumns().add(columna);
         return columna;
     }
 

@@ -30,12 +30,21 @@ public final class EstadisticasEquipoService {
      */
     public record Media(double favor, double contra, int partidos) {
 
-        /** @return por ejemplo "1,43 - 0,86", o "N/D" si no hay ningún partido con el dato */
-        public String texto() {
+        /** @return la media a favor con dos decimales ("1,43"), o "N/D" si no hay ningún partido con el dato */
+        public String textoFavor() {
+            return conDosDecimales(favor);
+        }
+
+        /** @return la media en contra con dos decimales ("0,86"), o "N/D" si no hay ningún partido con el dato */
+        public String textoContra() {
+            return conDosDecimales(contra);
+        }
+
+        private String conDosDecimales(double valor) {
             if (partidos == 0) {
                 return PartidoVista.NO_DISPONIBLE;
             }
-            return String.format(ESPANIA, "%.2f - %.2f", favor, contra);
+            return String.format(ESPANIA, "%.2f", valor);
         }
     }
 
