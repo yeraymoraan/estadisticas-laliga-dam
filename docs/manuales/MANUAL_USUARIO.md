@@ -88,6 +88,7 @@ puerta, córners, tarjetas y faltas). Las cifras van siempre en orden local - vi
 sale **N/D** (no disponible), nunca un 0 inventado.
 
 - **‹ y ›** pasan a la jornada anterior o a la siguiente. El desplegable del centro va directamente a una jornada.
+- La columna **J** (jornada) solo sale al filtrar, porque entonces la tabla mezcla partidos de varias jornadas.
 - Desde la 2023/24 la jornada es la oficial. En las temporadas anteriores se calcula con los partidos que lleva cada
   equipo, así que un partido aplazado sale en la jornada en la que se jugó.
 
