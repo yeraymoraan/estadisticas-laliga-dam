@@ -10,6 +10,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
+import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
@@ -40,6 +41,7 @@ public final class VistaPartidos {
     private final DatePicker hasta = new DatePicker();
     private final Button quitarFiltros = new Button("Quitar filtros");
     private final Label resumen = new Label();
+    private final TableColumn<PartidoVista, String> columnaJornada;
     private final VBox raiz;
 
     /** Jornadas de la temporada y, para cada partido, el número de su jornada. */
@@ -52,8 +54,9 @@ public final class VistaPartidos {
         // Con ajustarAlAncho el ancho es solo una proporción: al salir la barra de desplazamiento vertical
         // (más de 10 partidos con un filtro) las columnas encogen y "10" se veía como "…" (INC-21).
         // El ancho mínimo sí lo respeta JavaFX al repartir el ancho
-        Tablas.agregarColumnaCentrada(tabla, "J", partido -> String.valueOf(jornadaDePartido.get(partido)), 38)
-                .setMinWidth(44);
+        columnaJornada = Tablas.agregarColumnaCentrada(tabla, "J",
+                partido -> String.valueOf(jornadaDePartido.get(partido)), 38);
+        columnaJornada.setMinWidth(44);
         Tablas.agregarColumna(tabla, "FECHA", partido -> Tablas.fecha(partido.fecha()), 100);
         Tablas.agregarColumnaEquipo(tabla, "LOCAL", PartidoVista::local, 215);
         Tablas.agregarColumnaCentrada(tabla, "FINAL", PartidoVista::resultado, 85)
@@ -224,6 +227,9 @@ public final class VistaPartidos {
         anterior.setDisable(hayFiltros);
         siguiente.setDisable(hayFiltros);
         quitarFiltros.setDisable(!hayFiltros);
+        // Sin filtros todos los partidos son de la jornada elegida arriba y la columna J repetía el mismo
+        // número en cada fila (INC-27). Con filtros sí hace falta, porque salen partidos de varias jornadas
+        columnaJornada.setVisible(hayFiltros);
         tabla.setItems(FXCollections.observableArrayList(visibles));
     }
 
