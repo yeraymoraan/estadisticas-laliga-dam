@@ -29,9 +29,10 @@ Este manual explica cómo instalar y configurar LaLiga Stats en un ordenador con
 
 ![schema.sql ejecutado en MySQL Workbench](img/inst_03_workbench_schema.png)
 
-*Figura 1. `schema.sql` abierto y ejecutado en MySQL Workbench. En esta captura la base de datos ya existía, por eso
-cada sentencia sale con un aviso amarillo («already exists») y no cambia nada; en un ordenador nuevo salen con el
-símbolo verde.*
+*Figura 1. schema.sql ejecutado en MySQL Workbench.*
+
+Abajo, en *Output*, sale una línea por sentencia. En esta captura la base de datos ya existía, por eso cada sentencia
+sale con un aviso amarillo («already exists») y no cambia nada; en un ordenador nuevo salen con el símbolo verde.
 
 ## 4. Crear el usuario de la aplicación
 
@@ -45,8 +46,10 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON laliga_dam.* TO 'laliga_app'@'localhost'
 
 ![Sentencias del usuario de la aplicación en MySQL Workbench](img/inst_04_workbench_usuario.png)
 
-*Figura 2. Las dos sentencias escritas en una pestaña nueva de Workbench, listas para ejecutarlas con el rayo
-después de cambiar `TU_CLAVE`.*
+*Figura 2. Sentencias del usuario de la aplicación en MySQL Workbench.*
+
+Las dos sentencias se escriben en una pestaña nueva (**File → New Query Tab**) y se ejecutan con el rayo después de
+cambiar `TU_CLAVE`. La captura está tomada antes de ejecutarlas.
 
 > **Importante:** no dejar `TU_CLAVE` tal cual. Si la contraseña de MySQL no coincide con la que se configura en el
 > paso 6, la aplicación no puede entrar (incidencia INC-06).
