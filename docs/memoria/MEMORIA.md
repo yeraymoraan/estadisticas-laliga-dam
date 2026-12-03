@@ -285,7 +285,7 @@ La simulación se validó igual: desde el 1 de octubre de 2025, con 70 partidos 
 ### Pruebas alfa y beta
 
 - **Alfa:** el alumno ha usado la aplicación real (desde IntelliJ y desde el ejecutable) en cada funcionalidad, con capturas. Así se encontraron muchas de las 29 incidencias registradas, por ejemplo la columna de la jornada cortada (INC-21), la próxima jornada con solo dos partidos (INC-22) o el foco del teclado que no se veía (INC-24).
-- **Beta:** pendiente a fecha de esta memoria. Consiste en instalar el ZIP en otro ordenador siguiendo solo el manual de instalación.
+- **Beta:** hecha el 4 de diciembre de 2026. Otra persona instaló la aplicación en un ordenador con Windows 11 siguiendo solo el manual de instalación, y la aplicación se abrió y funcionó correctamente. Encontró dos cosas que se han mejorado en el manual: el aviso de MySQL Workbench con MySQL 26.10, que no estaba explicado, y que las sentencias del usuario había que escribirlas a mano (ahora van en el archivo `crear_usuario.sql`).
 
 # Planificación del desarrollo y puesta en marcha del proyecto
 
@@ -326,7 +326,7 @@ Dependencias principales: la predicción necesitaba antes el histórico en MySQL
 | Predicciones presentadas como estimaciones | Terminado | Aviso en Próxima jornada: «estimaciones estadísticas, no resultados seguros» |
 | Jornada oficial de todas las temporadas | Parcial | Solo desde la 2023/24: el plan gratuito de la API no da las anteriores (INC-17) |
 | CRUD de equipos y partidos | Descartado | Solo datos reales (30/11/2026) |
-| Prueba en otro ordenador | Pendiente | Prueba beta |
+| Prueba en otro ordenador | Terminado | Prueba beta del 4/12/2026 en un ordenador con Windows 11 |
 
 Tabla: Cumplimiento de los objetivos
 
@@ -367,7 +367,7 @@ Tabla: Ejemplos de incidencias resueltas
 ## Participación de los usuarios
 
 - El tutor revisó el avance y dio recomendaciones (simulación de la liga, manuales, diagramas, no añadir más funcionalidades).
-- La prueba beta en otro ordenador está pendiente.
+- Otra persona hizo la prueba beta en su ordenador con el manual de instalación, y sus comentarios sirvieron para mejorar el manual.
 - Para una versión futura se podría añadir una forma de recoger opiniones de los usuarios, por ejemplo un formulario.
 
 ## Conclusiones y líneas futuras

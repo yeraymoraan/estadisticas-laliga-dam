@@ -27,6 +27,10 @@ Este manual explica cómo instalar y configurar LaLiga Stats en un ordenador con
 2. Menú **File → Open SQL Script…** y elegir el archivo `schema.sql`, que viene dentro de la carpeta de la aplicación.
 3. Pulsar el botón del **rayo** (*Execute*). Se crea la base de datos `laliga_dam` con sus cuatro tablas.
 
+Al conectarse, Workbench puede avisar de *Incompatible/nonstandard server version or connection protocol
+detected*. Hay que pulsar **Continue Anyway**: sale porque MySQL 26.10 es más nuevo que las versiones que conoce
+Workbench, y todo lo que se hace en este manual funciona igual.
+
 ![schema.sql ejecutado en MySQL Workbench](img/inst_03_workbench_schema.png)
 
 *Figura 1. schema.sql ejecutado en MySQL Workbench.*
@@ -37,7 +41,8 @@ sale con un aviso amarillo («already exists») y no cambia nada; en un ordenado
 ## 4. Crear el usuario de la aplicación
 
 La aplicación no entra en MySQL con `root`, sino con un usuario propio que solo puede leer y escribir datos
-(principio de mínimo privilegio). En Workbench, ejecutar estas dos líneas cambiando `TU_CLAVE` por una contraseña:
+(principio de mínimo privilegio). Las dos sentencias están en el archivo `crear_usuario.sql`, en la carpeta de la
+aplicación (paso 5):
 
 ```sql
 CREATE USER 'laliga_app'@'localhost' IDENTIFIED BY 'TU_CLAVE';
@@ -48,8 +53,9 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON laliga_dam.* TO 'laliga_app'@'localhost'
 
 *Figura 2. Sentencias del usuario de la aplicación en MySQL Workbench.*
 
-Las dos sentencias se escriben en una pestaña nueva (**File → New Query Tab**) y se ejecutan con el rayo después de
-cambiar `TU_CLAVE`. La captura está tomada antes de ejecutarlas.
+En Workbench, abrirlo con **File → Open SQL Script…** (o escribir las dos líneas en una pestaña nueva, **File → New
+Query Tab**), cambiar `TU_CLAVE` por una contraseña y ejecutarlo con el rayo. La captura está tomada antes de
+ejecutarlas.
 
 > **Importante:** no dejar `TU_CLAVE` tal cual. Si la contraseña de MySQL no coincide con la que se configura en el
 > paso 6, la aplicación no puede entrar (incidencia INC-06).
@@ -74,6 +80,7 @@ aplicación.
 | `app` y `runtime` | Las librerías de la aplicación y el Java que lleva dentro. No hay que tocarlas |
 | `laliga.properties.example` | Plantilla de la configuración (paso 6) |
 | `schema.sql` | El script de la base de datos (paso 3) |
+| `crear_usuario.sql` | Las sentencias del usuario de la aplicación (paso 4) |
 
 ## 6. Configurar la conexión
 

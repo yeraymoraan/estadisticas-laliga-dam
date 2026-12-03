@@ -50,7 +50,8 @@ Arriba se puede cambiar de temporada. Hay datos desde la 1993/94 hasta la actual
 
 1. **Crear la base de datos.** Abre MySQL Workbench, abre el archivo `sql/schema.sql` y ejecútalo con el rayo.
    Esto crea la base de datos `laliga_dam` con sus tablas.
-2. **Crear el usuario de la aplicación.** En Workbench ejecuta esto, cambiando `TU_CLAVE` por la contraseña que quieras:
+2. **Crear el usuario de la aplicación.** En Workbench abre `sql/crear_usuario.sql` (o escribe esto) y ejecútalo,
+   cambiando `TU_CLAVE` por la contraseña que quieras:
    ```sql
    CREATE USER 'laliga_app'@'localhost' IDENTIFIED BY 'TU_CLAVE';
    GRANT SELECT, INSERT, UPDATE, DELETE ON laliga_dam.* TO 'laliga_app'@'localhost';
@@ -95,7 +96,7 @@ no un instalador porque el instalador `.exe` de `jpackage` necesita además el p
 
 1. Descomprimir `LaLigaStats.zip` en una carpeta del usuario (por ejemplo el Escritorio), no en `Archivos de programa`,
    porque la aplicación guarda sus descargas en una carpeta `data` a su lado.
-2. Hacer los pasos 1 y 2 de arriba en MySQL. El `schema.sql` viene dentro de la carpeta.
+2. Hacer los pasos 1 y 2 de arriba en MySQL. `schema.sql` y `crear_usuario.sql` vienen dentro de la carpeta.
 3. Copiar `laliga.properties.example` como `laliga.properties` en la misma carpeta que `LaLigaStats.exe` y poner la
    contraseña (y, si se quiere, la clave de football-data.org en `api.clave=`).
 4. Abrir `LaLigaStats.exe` con doble clic.

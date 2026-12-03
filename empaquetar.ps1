@@ -55,6 +55,8 @@ if ($LASTEXITCODE -ne 0) { throw "jpackage ha fallado" }
 Write-Host "4/4 Preparando el ZIP..."
 Copy-Item "laliga.properties.example" $carpetaApp
 Copy-Item "sql\schema.sql" $carpetaApp
+# Las sentencias del usuario de la aplicación, para abrirlas en Workbench en vez de escribirlas a mano (prueba beta)
+Copy-Item "sql\crear_usuario.sql" $carpetaApp
 $zip = Join-Path $destino "LaLigaStats.zip"
 if (Test-Path $zip) { Remove-Item -Force $zip }
 Compress-Archive -Path $carpetaApp -DestinationPath $zip

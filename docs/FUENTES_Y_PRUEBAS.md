@@ -32,4 +32,5 @@ Estos casos se escribieron el 16/10/2026, antes de programar. La columna «Resul
 - Capturas de la interfaz: `docs/manuales/img/` (ejecutable real, 02/12/2026).
 - Incidencias con cómo se reprodujeron y cómo se comprobó el arreglo: `docs/INCIDENCIAS.md`.
 - Capturas de MySQL Workbench en el manual de instalación (pasos 3 y 4, 03/12/2026).
-- Pendiente: prueba beta del ZIP en otro ordenador.
+- Prueba beta (04/12/2026): otra persona instaló el ZIP en un ordenador con Windows 11 siguiendo solo el manual de
+  instalación; la aplicación funcionó. Se añadió al manual el aviso de MySQL Workbench y el archivo `crear_usuario.sql`.
