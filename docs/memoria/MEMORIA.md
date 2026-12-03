@@ -229,14 +229,9 @@ Técnicas que se han usado:
 
 ### Uso de inteligencia artificial
 
-En el proyecto se ha usado el asistente **Claude Code**, de Anthropic, como herramienta de apoyo:
+Durante el desarrollo se ha usado el asistente **Claude Code**, de Anthropic, como herramienta de apoyo para programar, resolver dudas sobre el código, buscar la causa de los fallos, redactar y revisar la documentación y preparar los commits.
 
-- Generación y revisión de código, pruebas JUnit y scripts.
-- Búsqueda de la causa de los fallos registrados en las incidencias.
-- Borradores de la documentación (README, manuales, diagramas, necesidades del sector y esta memoria).
-- Preparación de los mensajes de commit y de las fusiones de ramas, que el alumno aprobaba antes de subirlas.
-
-Las reglas de trabajo con el asistente están escritas en el archivo `CLAUDE.md` del repositorio. El alumno ha decidido el alcance y las funcionalidades, ha revisado y probado los cambios en la aplicación y ha pedido correcciones cuando algo no funcionaba como esperaba. Cada cambio se explicó para poder defenderlo: por eso el código está escrito de forma sencilla y comentado en español. Los datos, las pruebas y las capturas de esta memoria son reales.
+El alumno ha decidido el alcance y las funcionalidades, ha revisado y probado cada cambio en la aplicación y ha pedido correcciones cuando algo no funcionaba. Los datos, las pruebas y las capturas de esta memoria son reales.
 
 ## Pruebas
 
