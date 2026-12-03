@@ -17,14 +17,11 @@ public final class VistaClasificacion {
 
     private final TableView<ClasificacionService.Fila> tabla = new TableView<>();
     private final HBox leyenda = Tablas.crearLeyendaZonas();
-    private final Label avisoZonas = new Label("Los colores de Champions, Europa League, Conference League y "
-            + "descenso solo se ponen en la temporada en curso: en las pasadas el reparto de plazas era otro "
-            + "(la Conference League empezó en 2021 y en los años 90 había promoción de descenso).");
     private final VBox raiz;
     /** Se colorean las zonas solo en la temporada en curso (INC-15). */
     private boolean colorearZonas = true;
 
-    /** Crea la tabla con sus columnas, la leyenda de colores y los avisos. Los datos llegan con mostrar(). */
+    /** Crea la tabla con sus columnas y la leyenda de colores. Los datos llegan con mostrar(). */
     public VistaClasificacion() {
         tabla.getColumns().add(Tablas.crearColumnaPosicion(() -> colorearZonas));
         Tablas.agregarColumnaEquipo(tabla, "EQUIPO", ClasificacionService.Fila::equipo, 230);
@@ -44,14 +41,7 @@ public final class VistaClasificacion {
         tabla.setPlaceholder(new Label("Cargando clasificación..."));
         Tablas.ajustarAlAncho(tabla);
 
-        Label aviso = new Label("Clasificación calculada a partir de los resultados. En caso de empate a puntos se "
-                + "aplican los enfrentamientos directos y después la diferencia de goles, como en LaLiga.");
-        aviso.getStyleClass().add("texto-suave");
-        aviso.setWrapText(true);
-
-        avisoZonas.getStyleClass().add("texto-suave");
-        avisoZonas.setWrapText(true);
-        raiz = new VBox(12, tabla, leyenda, avisoZonas, aviso);
+        raiz = new VBox(12, tabla, leyenda);
         VBox.setVgrow(tabla, Priority.ALWAYS);
     }
 
@@ -68,12 +58,10 @@ public final class VistaClasificacion {
      */
     public void mostrar(List<ClasificacionService.Fila> filas, boolean enCurso) {
         colorearZonas = enCurso;
-        // En la temporada en curso se ve la leyenda; en las pasadas, el aviso de por qué no hay colores.
+        // La leyenda solo se ve en la temporada en curso, que es la única con colores.
         // setManaged(false) hace que lo oculto no deje un hueco en blanco.
         leyenda.setVisible(enCurso);
         leyenda.setManaged(enCurso);
-        avisoZonas.setVisible(!enCurso);
-        avisoZonas.setManaged(!enCurso);
         tabla.setItems(FXCollections.observableArrayList(filas));
         // Las celdas ya creadas no se repintan solas al cambiar colorearZonas
         tabla.refresh();

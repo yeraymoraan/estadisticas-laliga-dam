@@ -46,14 +46,7 @@ public final class VistaSimulacion {
         tabla.setPlaceholder(new Label("Simulando la temporada..."));
         Tablas.ajustarAlAncho(tabla);
 
-        Label aviso = new Label("La tabla está ordenada por POS. MEDIA, el puesto medio en todas las temporadas "
-                + "simuladas; PTS FINAL, GOLES y DG también son medias. "
-                + "\"–\" significa que no ha pasado en ninguna simulación. El modelo no conoce fichajes, "
-                + "lesiones ni cambios de entrenador.");
-        aviso.getStyleClass().add("texto-suave");
-        aviso.setWrapText(true);
-
-        raiz = new VBox(16, crearResumen(), tabla, Tablas.crearLeyendaZonas(), aviso);
+        raiz = new VBox(16, crearResumen(), tabla, Tablas.crearLeyendaZonas());
         VBox.setVgrow(tabla, Priority.ALWAYS);
     }
 

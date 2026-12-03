@@ -89,12 +89,6 @@ public final class VistaEquipos {
         prepararTablaMedias();
         prepararTablaPartidos();
 
-        Label aviso = new Label("Medias por partido: «a favor - en contra». Por ejemplo, en Goles «1,50 - 0,80» son "
-                + "1,5 goles marcados y 0,8 recibidos por partido. N.º es el número de partidos con ese dato: si la "
-                + "fuente no lo tiene, el partido no cuenta (N/D no es 0). Escudos y datos del club: football-data.org; escudos de los equipos que bajaron antes de 2023: TheSportsDB.");
-        aviso.getStyleClass().add("texto-suave");
-        aviso.setWrapText(true);
-
         // Gráfico y medias uno al lado del otro, cada uno con la mitad del ancho
         // StackPane pone el gráfico y el aviso uno encima del otro; solo se ve uno de los dos
         VBox cajaGrafico = tarjeta("PUNTOS PARTIDO A PARTIDO", new StackPane(grafico, sinGrafico));
@@ -106,7 +100,7 @@ public final class VistaEquipos {
         HBox fila = new HBox(16, cajaGrafico, cajaMedias);
 
         VBox contenido = new VBox(14, selectorEquipo, crearCabecera(), fila,
-                tarjeta("PARTIDOS DE LA TEMPORADA", tablaPartidos), aviso);
+                tarjeta("PARTIDOS DE LA TEMPORADA", tablaPartidos));
         contenido.getStyleClass().add("contenido-ficha");
 
         // ScrollPane: la ficha es más alta que la ventana, así se puede bajar con la rueda del ratón
@@ -365,16 +359,16 @@ public final class VistaEquipos {
     /**
      * "Fundado en 1903 · Estadio actual: Estadio Wanda Metropolitano · Colores: rojo, blanco y azul".
      * Los equipos que bajaron antes de 2023 no tienen ficha en football-data.org; solo su escudo (TheSportsDB).
+     * Para ellos no se escribe nada (INC-28), salvo el aviso de que el escudo es el de otro club si desapareció.
      * El estadio es el de ahora aunque se mire una temporada antigua (el Atlético jugaba en el Calderón
      * en 1995/96), por eso se dice "actual" (INC-16).
      */
     static String textoClub(String equipo, FichaClub ficha) {
         if (ficha == null) {
-            String texto = "Sin datos del club (football-data.org solo los da de los equipos de las últimas temporadas)";
             if (ClubesService.escudoDeHeredero(equipo)) {
-                texto += "\nEl club desapareció: el escudo es el del club que se fundó después en su ciudad";
+                return "El club desapareció: el escudo es el del club que se fundó después en su ciudad";
             }
-            return texto;
+            return "";
         }
         List<String> partes = new ArrayList<>();
         if (ficha.fundado() != null) {

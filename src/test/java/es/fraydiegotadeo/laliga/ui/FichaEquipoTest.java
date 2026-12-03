@@ -20,12 +20,12 @@ class FichaEquipoTest {
     }
 
     @Test
-    void sinFichaDelClubLoExplicaYAvisaSiElEscudoEsDelHeredero() {
+    void sinFichaDelClubSoloAvisaSiElEscudoEsDelHeredero() {
+        // INC-28: sin ficha no se escribe nada, salvo que el escudo sea el de otro club
         String zaragoza = VistaEquipos.textoClub("Zaragoza", null);
         String logrones = VistaEquipos.textoClub("Logrones", null);
 
-        assertTrue(zaragoza.startsWith("Sin datos del club"));
-        assertFalse(zaragoza.contains("desapareció"));
+        assertEquals("", zaragoza);
         assertTrue(logrones.contains("desapareció"));
     }
 

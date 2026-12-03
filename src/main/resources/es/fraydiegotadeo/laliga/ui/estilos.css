@@ -272,6 +272,12 @@
     -fx-padding: 0;
 }
 
+/* Sin flechas, la barra de las tablas se quedaba sin ancho y no se veía aunque la tabla tuviera más filas
+   de las que caben (partidos de la temporada en Equipos, INC-28). Se le da un ancho fijo */
+.table-view .scroll-bar:vertical {
+    -fx-pref-width: 10;
+}
+
 /* Más concreta que ".table-row-cell .table-cell", así que gana a la alineación a la izquierda */
 .table-row-cell .table-cell.celda-centrada {
     -fx-alignment: center;
