@@ -118,9 +118,9 @@ adelante tuviera cuentas de usuario, habría que cumplir el Reglamento General d
 ### Ayudas
 
 - La **tarifa plana de autónomos** (explicada arriba).
-- El **Kit Digital**, ayudas del Gobierno para que pymes y autónomos se digitalicen. Cuando se consultó no había una
-  convocatoria abierta en 2026: la Orden TDF/39/2026 permite sacar nuevas ayudas, pero a finales de agosto de 2026
-  todavía faltaba la resolución que las abriera [17].
+- El **Kit Digital**, ayudas del Gobierno para que pymes y autónomos se digitalicen. La última noticia encontrada, de
+  agosto de 2026, decía que la Orden TDF/39/2026 permite sacar nuevas ayudas, pero que faltaba la resolución que las
+  abriera [17]; habría que comprobar si ya hay convocatoria.
 - Otras ayudas para emprendedores, como los préstamos de ENISA. Habría que mirar si están abiertas en el momento de
   pedirlas.
 

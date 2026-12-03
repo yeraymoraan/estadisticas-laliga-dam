@@ -23,7 +23,7 @@ LaLiga Stats nace de una pregunta sencilla de aficionado: ¿se puede saber, con 
 
 La propuesta inicial era más pequeña: introducir a mano equipos y partidos y calcular sus medias. Al empezar a trabajar se vio que existían datos reales y gratuitos de todas las temporadas desde la 1993/94, así que se cambió el enfoque. El 16 de octubre de 2026 se entregó al tutor un documento con los cambios: importar el histórico real, añadir predicciones y simular el final de la liga. El tutor había pedido expresamente «alguna ventana donde se pueda simular cómo terminará la liga».
 
-Por la misma razón, el 30 de noviembre de 2026 se descartó el alta, la edición y el borrado manual de equipos y partidos (los requisitos RF-01 y RF-02 de la primera entrega): los datos vienen de las fuentes oficiales y se actualizan solos, y cambiarlos a mano les quitaría fiabilidad.
+Por la misma razón, el 30 de noviembre de 2026 se descartó el alta, la edición y el borrado manual de equipos y partidos (los requisitos RF-01 y RF-02 de la primera entrega): los datos vienen de fuentes públicas y se actualizan solos, y cambiarlos a mano les quitaría fiabilidad.
 
 ## Conceptos básicos
 
@@ -99,7 +99,7 @@ Tabla: Requisitos funcionales y su estado
 | Seguridad | Ninguna contraseña ni clave está en el código: se leen de variables de entorno o de `laliga.properties`, que no se sube a GitHub. La aplicación entra en MySQL con un usuario que solo puede leer y escribir datos (mínimo privilegio). Todas las consultas usan `PreparedStatement`, que evita la inyección SQL |
 | Fiabilidad | Un dato que no existe se guarda como `NULL` y se muestra «N/D». Reimportar un CSV no duplica partidos |
 | Rendimiento | Las descargas y los cálculos se hacen en otro hilo para que la ventana no se congele. 10.000 simulaciones tardan unos 0,2 segundos |
-| Usabilidad | Menú lateral, botón Volver, escudos en todas las pantallas y textos que explican lo que se ve |
+| Usabilidad | Menú lateral, botón Volver, escudos en todas las pantallas y tablas con títulos claros (por ejemplo, FAVOR y CONTRA en las medias) |
 | Accesibilidad | Los colores de texto cumplen el contraste mínimo de WCAG 2.1 nivel AA (4,5:1), medido en todas las parejas de texto y fondo de la hoja de estilos (INC-23). Se puede usar con el teclado y se ve qué control tiene el foco (INC-24 e INC-25). Con la ventana en su tamaño mínimo ningún botón se corta (INC-26) |
 | Portabilidad | Java funciona en cualquier sistema; para Windows hay un ejecutable que lleva su propio Java |
 | Mantenimiento | Código separado por capas, comentado en español y con pruebas automáticas que se ejecutan en GitHub Actions |
@@ -152,7 +152,7 @@ La ventana tiene un menú a la izquierda con las cinco pantallas, el título de 
 Decisiones de la interfaz:
 
 - Las descargas y los cálculos van en otro hilo, y mientras tanto la pantalla dice qué está haciendo.
-- Cada pantalla tiene abajo un texto que explica lo que se ve (por ejemplo, que las predicciones son estimaciones).
+- Las explicaciones de cada pantalla están en el manual de usuario; en la pantalla solo queda el aviso de Próxima jornada de que las predicciones son estimaciones.
 - Los equipos salen con su escudo; si no hay escudo, con un círculo con sus iniciales.
 
 Todas las pantallas, con sus capturas, se describen en el manual de usuario (anexo B).
@@ -176,7 +176,7 @@ Tabla: Componentes de la aplicación por paquete
 Algunas decisiones de componentes:
 
 - La clasificación sigue el artículo 201 del Reglamento General de la RFEF: puntos y, si hay empate, enfrentamientos directos, diferencia de goles en esos partidos, diferencia general y goles a favor. Hasta la temporada 1994/95 la victoria valía 2 puntos.
-- El modelo suma a cada equipo 5 partidos de un equipo medio («suavizado»), para que un recién ascendido no tenga una fuerza exagerada. El valor 5 se eligió probando con la temporada 2024/25.
+- El modelo suma a cada equipo 5 partidos de un equipo medio («suavizado»), para que un recién ascendido no tenga una fuerza exagerada. El valor 5 se eligió probando con la temporada 2024/25. Por eso el 51,1 % de 2024/25 en el backtesting es algo optimista; en las otras temporadas no se ajustó nada.
 - La simulación usa una semilla fija en el generador de números aleatorios, así con los mismos datos sale siempre el mismo resultado y las pruebas se pueden repetir.
 
 ### Diseño de despliegue
@@ -242,7 +242,7 @@ Las reglas de trabajo con el asistente están escritas en el archivo `CLAUDE.md`
 
 ### Pruebas de unidad
 
-Hay **72 pruebas JUnit** en 18 clases. Todas pasan (2 de diciembre de 2026) y se ejecutan solas en GitHub Actions cada vez que se suben cambios a `main` o a una rama `feat/`, `fix/` o `docs/`.
+Hay **72 pruebas JUnit** en 18 clases. Todas pasan (3 de diciembre de 2026) y se ejecutan solas en GitHub Actions cada vez que se suben cambios a `main` o a una rama `feat/`, `fix/` o `docs/`.
 
 | Clase de prueba | Pruebas | Qué comprueba |
 |---|---|---|
@@ -265,13 +265,13 @@ Tabla: Pruebas de unidad por clase
 
 Se probaron las piezas juntas con datos y servicios reales:
 
-- Importación de las 34 temporadas en MySQL 26.10: 34 temporadas, 48 equipos y 12.843 partidos guardados (2 de diciembre de 2026); al volver a importar no se duplica ninguno.
+- Importación de todo el histórico en MySQL 26.10: 34 temporadas, 48 equipos y 12.843 partidos guardados (2 de diciembre de 2026); al volver a importar no se duplica ninguno.
 - Llamadas reales a la API de football-data.org: jornada oficial de la temporada en curso y de las tres anteriores, próxima jornada y escudos.
 - Clasificación calculada comparada con la oficial de 2024/25, que llevó a corregir los desempates (INC-07).
 
 ### Backtesting del modelo
 
-Cada partido de cinco temporadas se predijo solo con los partidos anteriores a su fecha y se comparó con un modelo de referencia que siempre elige la victoria local:
+Cada partido de cinco temporadas se predijo solo con los partidos anteriores a su fecha y se comparó con un modelo de referencia que da a todos los partidos los porcentajes de 1, X y 2 de los partidos anteriores, y por eso elige siempre la victoria local:
 
 | Temporada | Partidos | Aciertos del modelo | Aciertos de la referencia | Brier del modelo | Brier de la referencia |
 |---|---|---|---|---|---|
@@ -303,7 +303,7 @@ Las fechas salen del historial de Git (más de 100 commits en `main`).
 | Datos y predicción | 23/11/2026 | Importador de todo el histórico y modelo de Poisson con backtesting | Ramas `fix/importador-historico` y `feat/prediccion-poisson` |
 | Simulación e interfaz | 25/11/2026 | Simulación de Monte Carlo, actualización automática, configuración por archivo e interfaz nueva | Cinco ramas fusionadas |
 | Funcionalidades finales | 30/11/2026 | Filtros, estadísticas de equipo, escudos, API de calendario, jornada oficial, desempates y ejecutable | Nueve ramas fusionadas |
-| Correcciones | 01/12 y 02/12/2026 | Escudos históricos, partidos adelantados, datos de temporadas pasadas, botón Volver | Última funcionalidad: botón Volver |
+| Correcciones | 01/12 a 03/12/2026 | Escudos históricos, partidos adelantados, datos de temporadas pasadas, botón Volver, columna de la jornada, textos repetidos y tablas de Equipos | Última funcionalidad: botón Volver |
 | Documentación | 02/12 a 04/12/2026 | Diagramas, manuales, necesidades del sector y memoria | Entrega el 4/12 |
 | Defensa | 05/12 a 11/12/2026 | Presentación, guion de la demostración y ensayo | Defensa el 10 u 11/12 |
 
@@ -313,7 +313,7 @@ Dependencias principales: la predicción necesitaba antes el histórico en MySQL
 
 **Permisos y autorizaciones.** Cambios de alcance aprobados por el tutor (propuesta del 16 de octubre). La clave de football-data.org es personal y gratuita.
 
-**Prevención de riesgos.** Las del trabajo con pantallas, descritas en el apartado de necesidades del sector: pausas, buena postura y una pantalla a la altura de los ojos.
+**Prevención de riesgos.** Los riesgos son los del trabajo con pantallas, descritas en el apartado de necesidades del sector: pausas, buena postura y una pantalla a la altura de los ojos.
 
 **Valoración económica.** Todo el software y los datos usados son gratuitos y el ordenador es propio, así que el coste de licencias es 0 €. Para venderlo habría que revisar las condiciones de los proveedores de datos.
 
@@ -340,7 +340,7 @@ Tabla: Cumplimiento de los objetivos
 - Pruebas automáticas: 72, todas correctas.
 - Backtesting: el modelo acierta entre el 51,1 % y el 53,4 %, y mejora a la referencia en aciertos y en Brier score en las cinco temporadas.
 - Incidencias: 29 registradas; 28 resueltas y 1 parcial.
-- Accesibilidad: las 17 parejas de colores de texto y fondo cumplen el contraste WCAG 2.1 AA, y el foco del teclado se ve en todos los controles.
+- Accesibilidad: las 17 parejas de colores de texto y fondo cumplen el contraste WCAG 2.1 AA, y el foco del teclado se ve al recorrer los controles con Tab.
 - Historial: ramas por funcionalidad fusionadas con `--no-ff` y `main` siempre estable.
 
 ## Registro y solución de incidencias
@@ -367,7 +367,7 @@ Tabla: Ejemplos de incidencias resueltas
 
 - Los cambios de alcance se dejaron por escrito y se comunicaron al tutor: propuesta modificada del 16 de octubre y descarte del CRUD del 30 de noviembre.
 - En el código, cada cambio va en su rama y no entra en `main` hasta que pasan las pruebas.
-- El 1 de diciembre el tutor recomendó no añadir más funcionalidades. La última fue el botón Volver, que ya estaba en marcha; desde el 2 de diciembre solo se corrigen fallos reproducidos y se hace la documentación.
+- El 1 de diciembre el tutor recomendó no añadir más funcionalidades. La última fue el botón Volver, que ya estaba en marcha; desde el 2 de diciembre solo se han corregido fallos, se han hecho ajustes de la interfaz que no añaden funciones (INC-27 a INC-29 y el texto del botón Volver) y se ha hecho la documentación.
 
 ## Participación de los usuarios
 

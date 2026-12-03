@@ -76,8 +76,8 @@ casi nunca lo elige como más probable.
 
 ### Elección del suavizado
 
-Se probó con la temporada 2024/25 (no con la 2025/26, para no ajustar el modelo con la misma temporada
-con la que luego se mide):
+Se probó con la temporada 2024/25. Como esa temporada también está en la tabla del backtesting, su 51,1 % es
+algo optimista; en las otras temporadas no se ajustó nada:
 
 | Partidos de suavizado | Aciertos | Brier |
 |---|---|---|
