@@ -15,7 +15,7 @@ Todas las capturas son de la aplicación real (`LaLigaStats.exe`) con los datos 
 | Zona | Qué hace |
 |---|---|
 | **Menú de la izquierda** | Cambia entre las cinco pantallas: Próxima jornada, Simulación, Clasificación, Partidos y Equipos. La pantalla activa sale en morado |
-| **← Volver** | Vuelve a la pantalla y la temporada que se estaban viendo antes, como el botón «atrás» del navegador. Está gris cuando no hay nada a lo que volver |
+| **Volver** | Vuelve a la pantalla y la temporada que se estaban viendo antes, como el botón «atrás» del navegador. Está gris cuando no hay nada a lo que volver |
 | **Selector de temporada** (arriba a la derecha) | Elige la temporada en Clasificación, Partidos y Equipos. No aparece en Próxima jornada ni en Simulación porque esas dos pantallas siempre usan la temporada en curso |
 | **Actualizar datos** (abajo a la izquierda) | Busca partidos nuevos en internet y los guarda. La aplicación ya lo hace sola cada vez que se abre |
 | **Estado** (debajo del botón) | Fecha del último partido guardado y avisos, por ejemplo si no hay conexión |
@@ -140,7 +140,7 @@ Si se cambia a una temporada en la que el equipo no estaba en Primera, la ficha 
 - **Tab** pasa de un control al siguiente y **Mayús + Tab** vuelve al anterior. El control que tiene el foco se ve
   con un borde (blanco en el menú, morado en el resto).
 - En el menú, las **flechas ↑ y ↓** cambian de pantalla.
-- **Espacio** pulsa el botón que tiene el foco (por ejemplo «Actualizar datos» o «← Volver»).
+- **Espacio** pulsa el botón que tiene el foco (por ejemplo «Actualizar datos» o «Volver»).
 
 La ventana se puede hacer más pequeña hasta 1000 × 650 píxeles. A ese tamaño algunas columnas de Partidos y
 Simulación se abrevian con «…»; al hacer la ventana más ancha se ven enteras.

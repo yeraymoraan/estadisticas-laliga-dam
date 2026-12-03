@@ -8,7 +8,7 @@ Está hecha con **Java 21**, **JavaFX** para la interfaz y **MySQL** para guarda
 
 ## Qué se puede hacer con la aplicación
 
-La aplicación tiene un menú a la izquierda con cinco pantallas. El botón **← Volver**, junto al título, vuelve a
+La aplicación tiene un menú a la izquierda con cinco pantallas. El botón **Volver**, junto al título, vuelve a
 la pantalla y la temporada que se estaban viendo antes, como el "atrás" del navegador.
 
 - **Próxima jornada**: sale una tarjeta por cada partido con la probabilidad de que gane el local, de empate y de
