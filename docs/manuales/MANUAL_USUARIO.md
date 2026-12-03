@@ -121,9 +121,12 @@ Encima de la tabla se indica cuántos partidos cumplen los filtros.
    - **Balance de la temporada:** puntos, partidos jugados en casa y fuera, victorias, empates y derrotas, y los
      resultados de los **últimos partidos** (V victoria, E empate, D derrota).
    - **Puntos partido a partido:** gráfico con los puntos acumulados después de cada partido jugado.
-   - **Medias por partido:** goles, remates, córners, tarjetas y faltas a favor - en contra, en casa, fuera y en total.
-     La columna **N.º** dice con cuántos partidos se ha calculado cada media.
-   - **Partidos de la temporada:** la lista de sus partidos, más abajo (hay que bajar con la rueda del ratón).
+   - **Medias por partido:** goles, remates, córners, tarjetas y faltas en casa, fuera y en total. En cada una,
+     **FAVOR** es lo que hace el equipo (por ejemplo, goles marcados) y **CONTRA** lo que le hacen sus rivales
+     (goles recibidos). La columna **N.º** dice con cuántos partidos se ha calculado cada media.
+   - **Partidos de la temporada:** la lista de sus partidos, más abajo (hay que bajar con la rueda del ratón). Salen
+     los dos equipos y las cifras en orden local - visitante; el cuadradito **V / E / D** es el resultado del equipo
+     elegido. La tabla tiene su propia barra de desplazamiento.
 
 Si se cambia a una temporada en la que el equipo no estaba en Primera, la ficha lo indica en vez de cambiar de equipo
 (figura 8). En los clubes que ya desaparecieron, el escudo es el del club que se fundó después y la ficha lo avisa.

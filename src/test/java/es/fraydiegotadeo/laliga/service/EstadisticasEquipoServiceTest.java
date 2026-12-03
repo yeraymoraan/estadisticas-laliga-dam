@@ -42,12 +42,15 @@ class EstadisticasEquipoServiceTest {
         EstadisticasEquipoService.Fila goles = EstadisticasEquipoService.medias(PARTIDOS, "Betis").get(0);
 
         // En casa: 2-0 y 0-1 → 1,00 a favor y 0,50 en contra en 2 partidos
-        assertEquals("1,00 - 0,50", goles.casa().texto());
+        assertEquals("1,00", goles.casa().textoFavor());
+        assertEquals("0,50", goles.casa().textoContra());
         assertEquals(2, goles.casa().partidos());
         // Fuera: 1-1
-        assertEquals("1,00 - 1,00", goles.fuera().texto());
+        assertEquals("1,00", goles.fuera().textoFavor());
+        assertEquals("1,00", goles.fuera().textoContra());
         // Total: 3 a favor y 2 en contra en 3 partidos
-        assertEquals("1,00 - 0,67", goles.total().texto());
+        assertEquals("1,00", goles.total().textoFavor());
+        assertEquals("0,67", goles.total().textoContra());
     }
 
     @Test
@@ -57,10 +60,13 @@ class EstadisticasEquipoServiceTest {
 
         assertEquals("Córners", corners.estadistica());
         assertEquals(1, corners.casa().partidos());
-        assertEquals("6,00 - 2,00", corners.casa().texto());
+        assertEquals("6,00", corners.casa().textoFavor());
+        assertEquals("2,00", corners.casa().textoContra());
         assertEquals(2, corners.total().partidos());
-        // Ningún partido de la prueba tiene remates → N/D, no "0,00 - 0,00"
-        assertEquals("N/D", EstadisticasEquipoService.medias(PARTIDOS, "Betis").get(1).total().texto());
+        // Ningún partido de la prueba tiene remates → N/D, no "0,00"
+        EstadisticasEquipoService.Media remates = EstadisticasEquipoService.medias(PARTIDOS, "Betis").get(1).total();
+        assertEquals("N/D", remates.textoFavor());
+        assertEquals("N/D", remates.textoContra());
     }
 
     @Test

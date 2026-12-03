@@ -289,7 +289,7 @@ La simulación se validó igual: desde el 1 de octubre de 2025, con 70 partidos 
 
 ### Pruebas alfa y beta
 
-- **Alfa:** el alumno ha usado la aplicación real (desde IntelliJ y desde el ejecutable) en cada funcionalidad, con capturas. Así se encontraron muchas de las 28 incidencias registradas, por ejemplo la columna de la jornada cortada (INC-21), la próxima jornada con solo dos partidos (INC-22) o el foco del teclado que no se veía (INC-24).
+- **Alfa:** el alumno ha usado la aplicación real (desde IntelliJ y desde el ejecutable) en cada funcionalidad, con capturas. Así se encontraron muchas de las 29 incidencias registradas, por ejemplo la columna de la jornada cortada (INC-21), la próxima jornada con solo dos partidos (INC-22) o el foco del teclado que no se veía (INC-24).
 - **Beta:** pendiente a fecha de esta memoria. Consiste en instalar el ZIP en otro ordenador siguiendo solo el manual de instalación.
 
 # Planificación del desarrollo y puesta en marcha del proyecto
@@ -339,7 +339,7 @@ Tabla: Cumplimiento de los objetivos
 
 - Pruebas automáticas: 72, todas correctas.
 - Backtesting: el modelo acierta entre el 51,1 % y el 53,4 %, y mejora a la referencia en aciertos y en Brier score en las cinco temporadas.
-- Incidencias: 28 registradas; 27 resueltas y 1 parcial.
+- Incidencias: 29 registradas; 28 resueltas y 1 parcial.
 - Accesibilidad: las 17 parejas de colores de texto y fondo cumplen el contraste WCAG 2.1 AA, y el foco del teclado se ve en todos los controles.
 - Historial: ramas por funcionalidad fusionadas con `--no-ff` y `main` siempre estable.
 

@@ -29,6 +29,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 
 /**
  * Pantalla "Equipos": ficha de un equipo en la temporada elegida.
@@ -153,22 +154,52 @@ public final class VistaEquipos {
     private void prepararTablaMedias() {
         Tablas.agregarColumna(tablaMedias, "ESTADÍSTICA", EstadisticasEquipoService.Fila::estadistica, 130)
                 .getStyleClass().add("celda-negrita");
-        Tablas.agregarColumnaCentrada(tablaMedias, "EN CASA", fila -> fila.casa().texto(), 115);
-        Tablas.agregarColumnaCentrada(tablaMedias, "FUERA", fila -> fila.fuera().texto(), 115);
-        Tablas.agregarColumnaCentrada(tablaMedias, "TOTAL", fila -> fila.total().texto(), 115)
-                .getStyleClass().add("celda-negrita");
-        Tablas.agregarColumnaCentrada(tablaMedias, "N.º", fila -> String.valueOf(fila.total().partidos()), 55);
+        // Antes cada celda era "a favor - en contra" y se leía como "local - visitante" (INC-29):
+        // ahora cada media tiene su columna con su nombre
+        agregarColumnaMedia("EN CASA", EstadisticasEquipoService.Fila::casa);
+        agregarColumnaMedia("FUERA", EstadisticasEquipoService.Fila::fuera);
+        TableColumn<EstadisticasEquipoService.Fila, String> total =
+                agregarColumnaMedia("TOTAL", EstadisticasEquipoService.Fila::total);
+        // La negrita va en las subcolumnas, que son las que tienen las celdas con los números
+        for (TableColumn<EstadisticasEquipoService.Fila, ?> subcolumna : total.getColumns()) {
+            subcolumna.getStyleClass().add("celda-negrita");
+        }
+        Tablas.agregarColumnaCentrada(tablaMedias, "N.º", fila -> String.valueOf(fila.total().partidos()), 45);
         tablaMedias.setPlaceholder(sinMedias);
-        tablaMedias.setPrefHeight(320);
+        // Con el título en dos filas (EN CASA y debajo FAVOR / CONTRA) hace falta más alto para las 7 filas
+        tablaMedias.setPrefHeight(340);
         Tablas.ajustarAlAncho(tablaMedias);
     }
 
+    /**
+     * Columna de una zona (en casa, fuera o total) con dos subcolumnas: FAVOR y CONTRA.
+     * Function es una función que recibe la fila y devuelve la media de esa zona (por ejemplo Fila::casa).
+     *
+     * @return la columna de arriba, por si hay que darle algún estilo
+     */
+    private TableColumn<EstadisticasEquipoService.Fila, String> agregarColumnaMedia(String nombre,
+            Function<EstadisticasEquipoService.Fila, EstadisticasEquipoService.Media> media) {
+        TableColumn<EstadisticasEquipoService.Fila, String> favor =
+                Tablas.crearColumna("FAVOR", fila -> media.apply(fila).textoFavor(), 65);
+        TableColumn<EstadisticasEquipoService.Fila, String> contra =
+                Tablas.crearColumna("CONTRA", fila -> media.apply(fila).textoContra(), 65);
+        TableColumn<EstadisticasEquipoService.Fila, String> zona = new TableColumn<>(nombre);
+        zona.getColumns().addAll(favor, contra);
+        // celda-centrada en la de arriba centra su título; en las de abajo, el título y los números
+        zona.getStyleClass().add("celda-centrada");
+        favor.getStyleClass().add("celda-centrada");
+        contra.getStyleClass().add("celda-centrada");
+        tablaMedias.getColumns().add(zona);
+        return zona;
+    }
+
     private void prepararTablaPartidos() {
+        // Los dos equipos y las cifras en orden local - visitante, igual que en la pantalla Partidos
         Tablas.agregarColumna(tablaPartidos, "FECHA", partido -> Tablas.fecha(partido.fecha()), 100);
-        Tablas.agregarColumnaCentrada(tablaPartidos, "CAMPO", this::campo, 80);
-        Tablas.agregarColumnaEquipo(tablaPartidos, "RIVAL", this::rival, 230);
-        Tablas.agregarColumnaCentrada(tablaPartidos, "RESULTADO", this::resultado, 100)
+        Tablas.agregarColumnaEquipo(tablaPartidos, "LOCAL", PartidoVista::local, 200);
+        Tablas.agregarColumnaCentrada(tablaPartidos, "FINAL", PartidoVista::resultado, 80)
                 .getStyleClass().add("celda-negrita");
+        Tablas.agregarColumnaEquipo(tablaPartidos, "VISITANTE", PartidoVista::visitante, 200);
         TableColumn<PartidoVista, String> signo = Tablas.agregarColumnaCentrada(tablaPartidos, "",
                 partido -> EstadisticasEquipoService.signo(partido, equipoActual), 60);
         // La columna del resultado V / E / D se pinta como un cuadradito de color, igual que la racha
@@ -183,8 +214,8 @@ public final class VistaEquipos {
                 }
             }
         });
-        Tablas.agregarColumnaCentrada(tablaPartidos, "CÓRNERS", this::corners, 90);
-        Tablas.agregarColumnaCentrada(tablaPartidos, "AMARILLAS", this::amarillas, 90);
+        Tablas.agregarColumnaCentrada(tablaPartidos, "CÓRNERS", PartidoVista::corners, 85);
+        Tablas.agregarColumnaCentrada(tablaPartidos, "AMARILLAS", PartidoVista::amarillas, 85);
         tablaPartidos.setPlaceholder(sinPartidos);
         tablaPartidos.setPrefHeight(420);
         Tablas.ajustarAlAncho(tablaPartidos);
@@ -308,6 +339,10 @@ public final class VistaEquipos {
         sinGrafico.setVisible(resumen.jugados() == 0);
         mostrarGrafico(EstadisticasEquipoService.evolucionPuntos(partidos, equipo));
         tablaPartidos.setItems(FXCollections.observableArrayList(EstadisticasEquipoService.partidosDe(partidos, equipo)));
+        // La columna V / E / D depende del equipo elegido, no solo del partido. Un partido entre los dos equipos
+        // (Athletic - Barcelona) es el mismo objeto en las dos listas y, si cae en la misma fila, JavaFX no la
+        // vuelve a pintar: se quedaba con lo calculado para el equipo de antes (INC-29). refresh() repinta todas
+        tablaPartidos.refresh();
     }
 
     /**
@@ -413,33 +448,4 @@ public final class VistaEquipos {
         return chip;
     }
 
-    private String campo(PartidoVista partido) {
-        return partido.local().equals(equipoActual) ? "Casa" : "Fuera";
-    }
-
-    private String rival(PartidoVista partido) {
-        return partido.local().equals(equipoActual) ? partido.visitante() : partido.local();
-    }
-
-    /** Resultado con los goles del equipo primero: si perdió 0-2 en casa o fuera, sale "0 - 2". */
-    private String resultado(PartidoVista partido) {
-        if (partido.local().equals(equipoActual)) {
-            return partido.golesLocal() + " - " + partido.golesVisitante();
-        }
-        return partido.golesVisitante() + " - " + partido.golesLocal();
-    }
-
-    private String corners(PartidoVista partido) {
-        if (partido.local().equals(equipoActual)) {
-            return PartidoVista.par(partido.cornersLocal(), partido.cornersVisitante());
-        }
-        return PartidoVista.par(partido.cornersVisitante(), partido.cornersLocal());
-    }
-
-    private String amarillas(PartidoVista partido) {
-        if (partido.local().equals(equipoActual)) {
-            return PartidoVista.par(partido.amarillasLocal(), partido.amarillasVisitante());
-        }
-        return PartidoVista.par(partido.amarillasVisitante(), partido.amarillasLocal());
-    }
 }

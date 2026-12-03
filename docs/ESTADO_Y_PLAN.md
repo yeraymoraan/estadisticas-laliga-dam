@@ -14,7 +14,7 @@ Fecha de inicio del repositorio: 16/10/2026. Entrega final: 04/12/2026. Defensa:
 | Jornada oficial de temporadas pasadas | Parcial | Solo desde la 2023/24: el plan gratuito de la API no da las anteriores (INC-17) |
 | CRUD de equipos y partidos (RF-01/02) | Descartado | 30/11/2026: solo datos reales descargados |
 | Ejecutable para Windows | Terminado | `empaquetar.ps1` → ZIP con `LaLigaStats.exe` y Java incluido; probado en este equipo |
-| Pruebas | Terminado | 72 pruebas JUnit en 18 clases, en GitHub Actions; 28 incidencias registradas (27 resueltas, 1 parcial) |
+| Pruebas | Terminado | 72 pruebas JUnit en 18 clases, en GitHub Actions; 29 incidencias registradas (28 resueltas, 1 parcial) |
 | Documentación | Terminado | Memoria con la plantilla (PDF), manuales con capturas, diagramas y necesidades del sector |
 | Prueba beta en otro ordenador | Pendiente | Instalar el ZIP siguiendo solo el manual |
 | Defensa | Pendiente | Presentación, guion de la demostración, plan B y ensayo de preguntas (5–9/12) |
