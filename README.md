@@ -136,7 +136,7 @@ El código está en `src/main/java/es/fraydiegotadeo/laliga` y lo he separado en
 
 ## Pruebas
 
-Hay 72 pruebas con JUnit en 18 clases dentro de `src/test/java`: lectores de CSV y de la API, modelo de Poisson,
+Hay 73 pruebas con JUnit en 18 clases dentro de `src/test/java`: lectores de CSV y de la API, modelo de Poisson,
 simulación, clasificación, jornadas, filtros, etc. No necesitan base de datos ni internet, y GitHub Actions las pasa
 cada vez que se sube un cambio. Se pasan con botón derecho sobre `src/test/java` → Run tests, o desde la terminal con:
 

@@ -18,4 +18,4 @@
 - Simula 10.000 veces los partidos que faltan (método de Monte Carlo) para dar la probabilidad de ser campeón, entrar en Champions o descender.
 - Si un dato no existe, lo indica con «N/D», nunca con un 0 inventado.
 
-Se entrega como un ejecutable para Windows que lleva Java dentro, con 72 pruebas automáticas, manuales de instalación y de usuario y el código en GitHub.
+Se entrega como un ejecutable para Windows que lleva Java dentro, con 73 pruebas automáticas, manuales de instalación y de usuario y el código en GitHub.

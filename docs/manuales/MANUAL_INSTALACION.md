@@ -149,6 +149,7 @@ A partir de ahí, cada vez que se abre solo descarga los partidos nuevos, sin re
 | «No se puede acceder a MySQL: …» o «No se han podido actualizar los datos: …» seguido de *Access denied for user 'laliga_app'* | La contraseña configurada no es la del usuario de MySQL | Revisar el paso 5 y el paso 6 (que no se haya quedado `TU_CLAVE`) |
 | El mismo aviso seguido de *Unknown database 'laliga_dam'* | No se ejecutó `schema.sql` | Hacer el paso 4 |
 | El mismo aviso con un error de comunicación (*Communications link failure*) | El servicio de MySQL está parado | Abrir **Servicios** de Windows y arrancar el servicio de MySQL |
+| «No se ha podido calcular la predicción: no hay conexión a internet y todavía no hay ningún calendario guardado» | Se ha abierto sin internet antes de haber descargado nunca el calendario | Abrirla una vez con internet; después funciona sin conexión con el calendario guardado |
 | «Sin conexión con Football-Data: se usan los datos guardados» | No hay internet | La aplicación sigue con los datos guardados; al volver la conexión, pulsar **Actualizar datos** |
 | Los equipos salen con un círculo con sus iniciales | No hay clave de football-data.org o no se pudo descargar el escudo | Configurar la clave (paso 6) y pulsar **Actualizar datos** |
 

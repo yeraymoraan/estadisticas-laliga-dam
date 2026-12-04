@@ -156,7 +156,7 @@ la próxima jornada, los escudos y los datos de los clubes, de la API de footbal
 que bajaron antes de 2023, de TheSportsDB.
 
 **¿Funciona sin internet?** Sí, con los datos que ya tiene guardados. El estado de abajo a la izquierda avisa de que
-no hay conexión.
+no hay conexión. Próxima jornada usa el último calendario descargado, así que la primera vez hace falta internet.
 
 **¿Por qué un equipo sale con un círculo con letras?** Porque no hay escudo descargado para él (por ejemplo, si no se
 ha configurado la clave de football-data.org). El círculo lleva sus iniciales.
