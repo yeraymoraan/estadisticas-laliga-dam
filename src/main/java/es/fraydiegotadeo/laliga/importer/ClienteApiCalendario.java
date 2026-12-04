@@ -206,6 +206,9 @@ public final class ClienteApiCalendario {
         } catch (InterruptedException error) {
             Thread.currentThread().interrupt();
             throw new IOException("Petición a la API interrumpida", error);
+        } catch (IOException error) {
+            // Sin internet la excepción no trae mensaje y en la pantalla salía "null" (INC-30)
+            throw new IOException("no hay conexión con " + peticion.uri().getHost(), error);
         }
 
         int codigo = respuesta.statusCode();
