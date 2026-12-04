@@ -149,8 +149,13 @@ try {
         $tabla.Rows.Item(1).HeadingFormat = -1
         $tabla.AutoFitBehavior(1)
         $tabla.AutoFitBehavior(2)
-        # Que la tabla no se separe de su descripción (si cabe en una página)
-        $tabla.Range.ParagraphFormat.KeepWithNext = -1
+        # Que la tabla no se separe de su descripción. Una tabla muy larga (más de 15 filas) no cabe entera en una
+        # página y dejaba la anterior casi en blanco: se deja partir y solo su última fila va pegada a la descripción
+        if ($celdas.Count -gt 15) {
+            $tabla.Rows.Item($celdas.Count).Range.ParagraphFormat.KeepWithNext = -1
+        } else {
+            $tabla.Range.ParagraphFormat.KeepWithNext = -1
+        }
         $sel.SetRange($tabla.Range.End, $tabla.Range.End)
         $script:tablas++
         if (-not $descripcion) { $descripcion = $script:ultimoTitulo }
