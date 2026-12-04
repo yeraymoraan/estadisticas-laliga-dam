@@ -363,7 +363,7 @@ public final class App extends Application {
         });
         tarea.setOnFailed(evento -> {
             botonActualizar.setDisable(false);
-            mostrarError("No se han podido actualizar los datos: " + tarea.getException().getMessage());
+            mostrarError("No se han podido actualizar los datos: " + motivo(tarea.getException()));
             // Aunque falle la actualización se intenta predecir con los datos guardados
             predecirProximaJornada();
             simularTemporada();
@@ -373,6 +373,17 @@ public final class App extends Application {
         Thread hilo = new Thread(tarea);
         hilo.setDaemon(true);
         hilo.start();
+    }
+
+    /**
+     * Texto de un error para enseñarlo en la pantalla. Algunas excepciones no traen mensaje y se veía
+     * "null" (INC-30); en ese caso se enseña al menos el tipo de error.
+     */
+    private static String motivo(Throwable error) {
+        if (error.getMessage() == null) {
+            return error.getClass().getSimpleName();
+        }
+        return error.getMessage();
     }
 
     /** Texto corto del estado de los datos, que se ve abajo del menú. */
@@ -405,7 +416,7 @@ public final class App extends Application {
         };
         tarea.setOnSucceeded(evento -> vistaPrediccion.mostrar(tarea.getValue()));
         tarea.setOnFailed(evento -> vistaPrediccion.mostrarMensaje(
-                "No se ha podido calcular la predicción: " + tarea.getException().getMessage()));
+                "No se ha podido calcular la predicción: " + motivo(tarea.getException())));
 
         Thread hilo = new Thread(tarea);
         hilo.setDaemon(true);
@@ -435,7 +446,7 @@ public final class App extends Application {
         };
         tarea.setOnSucceeded(evento -> vistaSimulacion.mostrar(tarea.getValue()));
         tarea.setOnFailed(evento -> vistaSimulacion.mostrarMensaje(
-                "No se ha podido simular la temporada: " + tarea.getException().getMessage()));
+                "No se ha podido simular la temporada: " + motivo(tarea.getException())));
 
         Thread hilo = new Thread(tarea);
         hilo.setDaemon(true);

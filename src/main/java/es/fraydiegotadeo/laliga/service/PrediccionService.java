@@ -100,7 +100,7 @@ public final class PrediccionService {
         } catch (IOException error) {
             // Sin internet se usa el último calendario descargado, si existe
             if (!Files.exists(ARCHIVO_CALENDARIO)) {
-                throw error;
+                throw new IOException("no hay conexión a internet y todavía no hay ningún calendario guardado", error);
             }
             sinConexion = true;
         }

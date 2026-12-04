@@ -64,16 +64,20 @@ public final class ClienteFootballData {
                 .timeout(Duration.ofSeconds(30))
                 .GET()
                 .build();
+        Files.createDirectories(destino.toAbsolutePath().getParent());
+        HttpResponse<Path> respuesta;
         try {
-            Files.createDirectories(destino.toAbsolutePath().getParent());
-            HttpResponse<Path> respuesta = cliente.send(peticion, HttpResponse.BodyHandlers.ofFile(destino));
-            if (respuesta.statusCode() != 200) {
-                throw new IOException("Football-Data ha respondido con el código " + respuesta.statusCode());
-            }
+            respuesta = cliente.send(peticion, HttpResponse.BodyHandlers.ofFile(destino));
         } catch (InterruptedException error) {
             // Si se interrumpe el hilo hay que volver a marcarlo como interrumpido
             Thread.currentThread().interrupt();
             throw new IOException("Descarga interrumpida", error);
+        } catch (IOException error) {
+            // Sin internet, Java lanza una ConnectException sin mensaje y en la pantalla salía "null" (INC-30)
+            throw new IOException("no hay conexión con " + peticion.uri().getHost(), error);
+        }
+        if (respuesta.statusCode() != 200) {
+            throw new IOException("Football-Data ha respondido con el código " + respuesta.statusCode());
         }
     }
 }
