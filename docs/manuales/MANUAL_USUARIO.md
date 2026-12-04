@@ -20,6 +20,8 @@ Todas las capturas son de la aplicación real (`LaLigaStats.exe`) con los datos 
 | **Actualizar datos** (abajo a la izquierda) | Busca partidos nuevos en internet y los guarda. La aplicación ya lo hace sola cada vez que se abre |
 | **Estado** (debajo del botón) | Fecha del último partido guardado y avisos, por ejemplo si no hay conexión |
 
+Tabla: Partes de la ventana
+
 ## 2. Próxima jornada
 
 Es la pantalla que sale al abrir la aplicación (figura 1). Arriba indica el número de la jornada, cuántos partidos
@@ -51,6 +53,8 @@ de arriba indica cuántos partidos se han jugado y cuántos se simulan en cada t
 | PTS FINAL | Puntos con los que terminaría, de media |
 | GOLES y DG | Goles a favor y diferencia de goles al final, de media |
 | CAMPEÓN, CHAMPIONS, DESCENSO | Probabilidad de quedar primero, entre los cuatro primeros o entre los tres últimos. «–» significa que no ha pasado en ninguna simulación |
+
+Tabla: Columnas de la pantalla Simulación
 
 El color del número de la izquierda indica la zona: azul Champions League, naranja Europa League, verde Conference
 League y rojo descenso. El modelo no conoce fichajes, lesiones ni cambios de entrenador.
@@ -98,7 +102,7 @@ sale **N/D** (no disponible), nunca un 0 inventado.
 
 *Figura 6. Partidos del Real Betis en la temporada 2026/27.*
 
-1. Escribir el nombre de un equipo en **Buscar equipo…**. Se ven todos sus partidos de la temporada y se desactiva la
+1. Escribir el nombre de un equipo en **Buscar equipo…** Se ven todos sus partidos de la temporada y se desactiva la
    navegación por jornadas.
 2. En el desplegable de campo elegir **Casa y fuera**, **Solo en casa** o **Solo fuera**. Solo se activa cuando hay un
    equipo escrito.
