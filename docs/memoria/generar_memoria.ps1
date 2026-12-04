@@ -162,6 +162,8 @@ try {
         Nuevo-Parrafo $estilo
         # «Salto de página anterior» en vez de un salto manual: nunca deja una página en blanco
         if ($saltoPagina) { $sel.ParagraphFormat.PageBreakBefore = -1 }
+        # «Conservar con el siguiente»: un título no se queda solo al final de una página
+        $sel.ParagraphFormat.KeepWithNext = -1
         $sel.TypeText((Texto-Plano $texto))
         $sel.TypeParagraph()
         $script:ultimoTitulo = (Texto-Plano $texto) -replace '^\d+\.\s*', ''
@@ -246,7 +248,8 @@ try {
             if ($l -match '^\s*[-*] (.+)$' -and -not ($l -match '^\*[^ ]')) {
                 $sangria = ($l.Length - $l.TrimStart().Length)
                 Nuevo-Parrafo $VINETAS
-                if ($sangria -ge 2) { $sel.ParagraphFormat.LeftIndent = 36 }
+                # Viñeta dentro de un paso numerado: sangría francesa para que las líneas largas sigan alineadas
+                if ($sangria -ge 2) { $sel.ParagraphFormat.LeftIndent = 54; $sel.ParagraphFormat.FirstLineIndent = -18 }
                 Escribir-EnLinea $Matches[1]
                 $sel.TypeParagraph()
                 $i++; continue
@@ -382,6 +385,12 @@ try {
     $indice.UpperHeadingLevel = 1
     $indice.LowerHeadingLevel = 3
     $indice.UseFields = $false
+    # Los estilos del índice de la plantilla dejan un hueco detrás de algunas líneas: se quita para que quede uniforme
+    foreach ($estiloIndice in -20, -21, -22) {
+        $doc.Styles.Item($estiloIndice).ParagraphFormat.SpaceBefore = 0
+        $doc.Styles.Item($estiloIndice).ParagraphFormat.SpaceAfter = 0
+        $doc.Styles.Item($estiloIndice).ParagraphFormat.LineSpacingRule = 0   # interlineado sencillo
+    }
     for ($vuelta = 0; $vuelta -lt 2; $vuelta++) {
         $doc.Fields.Update() | Out-Null
         foreach ($t in $doc.TablesOfContents) { $t.Update() }
