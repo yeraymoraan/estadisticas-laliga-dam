@@ -43,7 +43,9 @@ Por la misma razón, el 30 de noviembre de 2026 se descartó el alta, la edició
 
 # Diseño del proyecto
 
-**Realidad local y sector.** Las empresas del sector citadas en el apartado anterior (LaLiga Tech, Driblab) están en Madrid. No se ha hecho un estudio de empresas de la zona de Ciudad Rodrigo.
+**Realidad local y prácticas.** Las empresas del sector citadas en el apartado anterior (LaLiga Tech, Driblab) están en Madrid. No se ha hecho un estudio de empresas de la zona de Ciudad Rodrigo.
+
+Las prácticas del ciclo (formación en empresa) se están terminando en **Lunalia Tech**, una empresa que trabaja en la provincia de Salamanca. En ellas se ha desarrollado una aplicación de fichaje para la propia empresa (Python y MySQL) y la primera versión de AgroApp, una aplicación para agricultores (Python y PostgreSQL). También se han instalado y configurado datáfonos en comercios de Salamanca, Béjar, La Alberca y otros pueblos, y se asistió con la empresa al congreso Horizonte Rural 5.0 sobre la digitalización del medio rural (Béjar, 25 de noviembre de 2026). Los clientes con los que se ha trabajado son pequeños comercios y el sector agrícola, muy distintos de los de las empresas de datos deportivos.
 
 **Metodología.** Se ha seguido un desarrollo **incremental por funcionalidades**, parecido a las metodologías ágiles pero adaptado a un proyecto de una sola persona:
 
@@ -53,6 +55,8 @@ Por la misma razón, el 30 de noviembre de 2026 se descartó el alta, la edició
 - Antes de corregir un fallo se reproduce y se apunta en el registro de incidencias.
 
 Se eligió esta forma de trabajo porque el alcance cambió durante el proyecto (propuesta del 16 de octubre, descarte del CRUD) y había que poder añadir o quitar funcionalidades sin romper lo que ya funcionaba.
+
+En las prácticas se ha trabajado de forma parecida: Git para seguir los cambios, una primera versión que se puede enseñar (MVP) y que después se amplía, y revisiones con el jefe y los compañeros para mejorar la facilidad de uso.
 
 ## Definición o análisis de sistemas o de requisitos
 
@@ -316,22 +320,24 @@ La simulación se validó igual: desde el 1 de octubre de 2025, con 70 partidos 
 
 # Planificación del desarrollo y puesta en marcha del proyecto
 
-Las fechas salen del historial de Git (más de 100 commits en `main`).
+Las fechas y la duración salen del historial de Git (más de 100 commits en `main`). La duración cuenta los días con commits; el trabajo sin commits no queda registrado.
 
-| Fase | Fechas | Tareas | Hito |
-|---|---|---|---|
-| Inicio | 16/10/2026 | Propuesta modificada, esquema SQL, primer lector CSV, repositorio y primera interfaz | Pull request #1 |
-| Entorno | 13/11/2026 | IntelliJ, Maven Wrapper, instalación de MySQL 26.10, importación real y primeras incidencias | Pull request #2 |
-| Datos y predicción | 23/11/2026 | Importador de todo el histórico y modelo de Poisson con backtesting | Ramas `fix/importador-historico` y `feat/prediccion-poisson` |
-| Simulación e interfaz | 25/11/2026 | Simulación de Monte Carlo, actualización automática, configuración por archivo e interfaz nueva | Cinco ramas fusionadas |
-| Funcionalidades finales | 30/11/2026 | Filtros, estadísticas de equipo, escudos, API de calendario, jornada oficial, desempates y ejecutable | Nueve ramas fusionadas |
-| Correcciones | 01/12 a 04/12/2026 | Escudos históricos, partidos adelantados, datos de temporadas pasadas, botón Volver, columna de la jornada, textos repetidos, tablas de Equipos y mejoras del manual tras la prueba beta | Última funcionalidad: botón Volver |
-| Documentación | 02/12 a 04/12/2026 | Diagramas, manuales, necesidades del sector y memoria | Entrega el 4/12 |
-| Defensa | 05/12 a 11/12/2026 | Presentación, guion de la demostración y ensayo | Defensa el 10 u 11/12 |
+| Fase | Fechas y duración | Tareas | Recursos | Hito |
+|---|---|---|---|---|
+| Inicio | 16/10/2026 (1 día) | Propuesta modificada, esquema SQL, primer lector CSV, repositorio y primera interfaz | Maven, MySQL, Commons CSV, JavaFX, JUnit y GitHub Actions; aprobación del tutor | Pull request #1 |
+| Entorno | 13/11/2026 (1 día) | IntelliJ, Maven Wrapper, instalación de MySQL 26.10, importación real y primeras incidencias | IntelliJ IDEA, Maven Wrapper y MySQL 26.10 | Pull request #2 |
+| Datos y predicción | 23/11/2026 (1 día) | Importador de todo el histórico y modelo de Poisson con backtesting | CSV de Football-Data, MySQL y JUnit | Ramas `fix/importador-historico` y `feat/prediccion-poisson` |
+| Simulación e interfaz | 25/11/2026 (1 día) | Simulación de Monte Carlo, actualización automática, configuración por archivo e interfaz nueva | JavaFX y JUnit | Cinco ramas fusionadas |
+| Funcionalidades finales | 30/11/2026 (1 día) | Filtros, estadísticas de equipo, escudos, API de calendario, jornada oficial, desempates y ejecutable | API de football-data.org y jpackage | Nueve ramas fusionadas |
+| Correcciones | 01/12 a 04/12/2026 (4 días) | Escudos históricos, partidos adelantados, datos de temporadas pasadas, botón Volver, columna de la jornada, textos repetidos, tablas de Equipos y mejoras del manual tras la prueba beta | JUnit, GitHub Actions y una persona para la prueba beta | Última funcionalidad: botón Volver |
+| Documentación | 02/12 a 04/12/2026 (3 días) | Diagramas, manuales, necesidades del sector y memoria | Mermaid, Word y capturas de la aplicación | Entrega el 4/12 |
+| Defensa | 05/12 a 11/12/2026 (7 días, previstos) | Presentación, guion de la demostración y ensayo | La aplicación con los datos ya descargados | Defensa el 10 u 11/12 |
 
 Tabla: Planificación real del proyecto
 
-Dependencias principales: la predicción necesitaba antes el histórico en MySQL, la simulación usa el modelo de predicción y el ejecutable se hizo cuando las pantallas estaban terminadas. El trabajo se concentró en pocos días, como se ve en los commits.
+**Recursos comunes.** El alumno, su ordenador con Windows 11 y el software de «Técnicas y herramientas».
+
+Dependencias principales: la predicción necesitaba antes el histórico en MySQL, la simulación usa el modelo de predicción y el ejecutable se hizo cuando las pantallas estaban terminadas.
 
 **Permisos y autorizaciones.** Cambios de alcance aprobados por el tutor (propuesta del 16 de octubre). La clave de football-data.org es personal y gratuita.
 
