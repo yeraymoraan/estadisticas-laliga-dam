@@ -43,12 +43,12 @@ estimaciones, no resultados seguros.
 
 *Figura 2. Simulación del final de la temporada 2026/27.*
 
-La aplicación juega 10 000 veces los partidos que quedan de la temporada en curso y resume los resultados. La tarjeta
+La aplicación juega 10.000 veces los partidos que quedan de la temporada en curso y resume los resultados. La tarjeta
 de arriba indica cuántos partidos se han jugado y cuántos se simulan en cada temporada.
 
 | Columna | Significado |
 |---|---|
-| POS. MEDIA | Puesto medio del equipo en las 10 000 simulaciones. La tabla está ordenada por esta columna |
+| POS. MEDIA | Puesto medio del equipo en las 10.000 simulaciones. La tabla está ordenada por esta columna |
 | PTS HOY | Puntos que lleva ahora |
 | PTS FINAL | Puntos con los que terminaría, de media |
 | GOLES y DG | Goles a favor y diferencia de goles al final, de media |

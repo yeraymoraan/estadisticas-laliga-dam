@@ -10,7 +10,7 @@ Este manual explica cómo instalar y configurar LaLiga Stats en un ordenador con
 | Sistema operativo | Windows 10 u 11 de 64 bits |
 | Java | No hace falta instalarlo: la carpeta de la aplicación lleva su propio Java 21 |
 | Base de datos | MySQL Community Server 8.0 o superior (probado con MySQL 26.10) y MySQL Workbench |
-| Espacio en disco | Unos 70 MB para la aplicación, más los datos que descarga (CSV y escudos) |
+| Espacio en disco | Unos 160 MB para la carpeta de la aplicación (el ZIP ocupa unos 65 MB), más unos 6 MB de los datos que descarga (CSV y escudos) |
 | Internet | Necesario la primera vez para descargar los partidos; después funciona sin conexión con los datos guardados |
 | Clave de football-data.org | Opcional y gratuita. Sin ella la aplicación funciona, pero sin jornada oficial ni escudos |
 
