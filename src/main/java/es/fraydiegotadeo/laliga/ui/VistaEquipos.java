@@ -35,8 +35,9 @@ import java.util.function.Function;
  * Pantalla "Equipos": ficha de un equipo en la temporada elegida.
  * - Cabecera: escudo, nombre y datos del club (fundación, estadio y colores, de football-data.org).
  * - Balance: puntos, victorias, empates, derrotas y los últimos 5 resultados.
- * - Gráfico de los puntos acumulados partido a partido y tabla de medias en casa y fuera.
- * - Lista de sus partidos con el escudo del rival.
+ * - Gráfico de los puntos acumulados partido a partido y tabla de medias a favor y en contra, en casa, fuera y
+ *   en total.
+ * - Lista de sus partidos con los dos equipos, el resultado y si fue victoria, empate o derrota.
  * Los cálculos los hace EstadisticasEquipoService; esta clase solo los pinta.
  */
 public final class VistaEquipos {
@@ -80,7 +81,7 @@ public final class VistaEquipos {
 
     private List<PartidoVista> partidos = new ArrayList<>();
     private Map<String, FichaClub> fichas = new HashMap<>();
-    /** Equipo que se está enseñando; lo usan las columnas de la tabla de partidos. */
+    /** Equipo que se está enseñando; lo usa la columna V / E / D de la tabla de partidos. */
     private String equipoActual;
 
     /** Crea el selector de equipo, el gráfico y las tablas. Los datos llegan con mostrar() y mostrarFichas(). */
