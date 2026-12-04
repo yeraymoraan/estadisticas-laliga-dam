@@ -237,7 +237,7 @@ El alumno ha decidido el alcance y las funcionalidades, ha revisado y probado ca
 
 ### Pruebas de unidad
 
-Hay **72 pruebas JUnit** en 18 clases. Todas pasan (3 de diciembre de 2026) y se ejecutan solas en GitHub Actions cada vez que se suben cambios a `main` o a una rama `feat/`, `fix/` o `docs/`.
+Hay **72 pruebas JUnit** en 18 clases. Todas pasan (4 de diciembre de 2026) y se ejecutan solas en GitHub Actions cada vez que se suben cambios a `main` o a una rama `feat/`, `fix/` o `docs/`.
 
 | Clase de prueba | Pruebas | Qué comprueba |
 |---|---|---|
@@ -298,7 +298,7 @@ Las fechas salen del historial de Git (más de 100 commits en `main`).
 | Datos y predicción | 23/11/2026 | Importador de todo el histórico y modelo de Poisson con backtesting | Ramas `fix/importador-historico` y `feat/prediccion-poisson` |
 | Simulación e interfaz | 25/11/2026 | Simulación de Monte Carlo, actualización automática, configuración por archivo e interfaz nueva | Cinco ramas fusionadas |
 | Funcionalidades finales | 30/11/2026 | Filtros, estadísticas de equipo, escudos, API de calendario, jornada oficial, desempates y ejecutable | Nueve ramas fusionadas |
-| Correcciones | 01/12 a 03/12/2026 | Escudos históricos, partidos adelantados, datos de temporadas pasadas, botón Volver, columna de la jornada, textos repetidos y tablas de Equipos | Última funcionalidad: botón Volver |
+| Correcciones | 01/12 a 04/12/2026 | Escudos históricos, partidos adelantados, datos de temporadas pasadas, botón Volver, columna de la jornada, textos repetidos, tablas de Equipos y mejoras del manual tras la prueba beta | Última funcionalidad: botón Volver |
 | Documentación | 02/12 a 04/12/2026 | Diagramas, manuales, necesidades del sector y memoria | Entrega el 4/12 |
 | Defensa | 05/12 a 11/12/2026 | Presentación, guion de la demostración y ensayo | Defensa el 10 u 11/12 |
 
@@ -308,7 +308,7 @@ Dependencias principales: la predicción necesitaba antes el histórico en MySQL
 
 **Permisos y autorizaciones.** Cambios de alcance aprobados por el tutor (propuesta del 16 de octubre). La clave de football-data.org es personal y gratuita.
 
-**Prevención de riesgos.** Los riesgos son los del trabajo con pantallas, descritas en el apartado de necesidades del sector: pausas, buena postura y una pantalla a la altura de los ojos.
+**Prevención de riesgos.** Los riesgos son los del trabajo con pantallas, descritos en el apartado de necesidades del sector. Para evitarlos: pausas, buena postura y la pantalla a la altura de los ojos.
 
 **Valoración económica.** Todo el software y los datos usados son gratuitos y el ordenador es propio, así que el coste de licencias es 0 €. Para venderlo habría que revisar las condiciones de los proveedores de datos.
 
@@ -356,7 +356,7 @@ Cada fallo sigue los mismos pasos:
 | INC-14 e INC-22 | La próxima jornada no salía bien cuando había partidos adelantados | Se pide la jornada a la API cuando el calendario solo trae partidos sueltos o ya jugados |
 | INC-17 | Partidos aplazados en la jornada equivocada en temporadas pasadas | Jornada oficial desde la 2023/24 (parcial) |
 
-Tabla: Ejemplos de incidencias resueltas
+Tabla: Ejemplos de incidencias registradas
 
 ## Gestión de los cambios
 
